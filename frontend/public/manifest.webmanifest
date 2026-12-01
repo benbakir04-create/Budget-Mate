@@ -1,0 +1,21 @@
+{
+  "name": "وازن — ميزانية البيت والعهد",
+  "short_name": "وازن",
+  "description": "تطبيق مالي تشاركي لإدارة الصناديق المسبقة الدفع وميزانية العائلة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090E1A",
+  "theme_color": "#1E293B",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

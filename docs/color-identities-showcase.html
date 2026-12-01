@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>وازن — النهائيات الأربعة بنظام (لونان رئيسيان + لونان خفيفان)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: 'Readex Pro', Tahoma, sans-serif;
+        background: #e8ecf1;
+        color: #0f172a;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(310px, 1fr));
+        gap: 20px;
+        overflow-x: auto;
+        padding: 6px 4px 28px;
+      }
+      .showcase-grid.mode-2x2 {
+        grid-template-columns: repeat(auto-fit, minmax(370px, 1fr));
+        max-width: 960px;
+        margin-inline: auto;
+        gap: 28px;
+      }
+      .phone {
+        width: 100%;
+        max-width: 375px;
+        margin-inline: auto;
+        height: 735px;
+        border-radius: 42px;
+        border: 9px solid #111827;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 26px 55px -15px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+      }
+      .token-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen py-6 px-4">
+    <div class="max-w-[1620px] mx-auto">
+      <!-- Header -->
+      <header class="bg-white rounded-3xl px-6 py-4 shadow-sm border border-slate-200/80 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700 mb-1.5">
+            نظام الألوان المتوازن: 2 رئيسيان + 2 خفيفان للإطارات والأيقونات والرسوم البيانية
+          </span>
+          <h1 class="text-lg md:text-xl font-bold text-slate-900">
+            الأربعة النهائيون — عرض كامل لإظهار جمالية كل هوية لونية
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">
+            تم استبعاد «الصنوبر والعنبر» و«النعناع اليشمي». اضغط <strong class="text-slate-800">+</strong> داخل أي هاتف لمعاينة نافذة الإدخال السريع بتلك الهوية.
+          </p>
+        </div>
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1 text-xs">
+          <button
+            id="btn-row"
+            onclick="setView('row')"
+            class="px-4 py-2 rounded-lg font-semibold bg-slate-900 text-white transition"
+          >
+            صف واحد (4 معاً)
+          </button>
+          <button
+            id="btn-2x2"
+            onclick="setView('2x2')"
+            class="px-4 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition"
+          >
+            عرض مكبّر (2×2)
+          </button>
+        </div>
+      </header>
+
+      <!-- 4 Finalists Container -->
+      <div id="grid" class="showcase-grid"></div>
+    </div>
+
+    <!-- Interactive Quick-Add Bottom Sheet Preview -->
+    <div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end md:items-center justify-center p-3">
+      <div id="m-shell" class="w-full max-w-sm rounded-[30px] p-5 shadow-2xl border">
+        <div class="flex justify-between items-center mb-3">
+          <div>
+            <p id="m-sub" class="text-[10px] opacity-65">تجربة الإدخال السريع</p>
+            <h3 id="m-title" class="text-sm font-bold">إدخال مصروف</h3>
+          </div>
+          <button onclick="closeModal()" class="h-8 w-8 rounded-full bg-black/10 text-xs font-bold">✕</button>
+        </div>
+        <div id="m-amt-box" class="rounded-2xl p-4 text-center mb-3 border">
+          <input id="m-amt" type="number" value="1200" class="num w-36 bg-transparent text-center text-4xl font-bold focus:outline-none" />
+          <span class="text-sm font-semibold opacity-75">دج</span>
+          <div class="flex justify-center gap-1.5 mt-3">
+            <button onclick="incAmt(200)" class="num px-3 py-1 rounded-full bg-white text-slate-800 text-[11px] font-semibold shadow-sm">+200</button>
+            <button onclick="incAmt(500)" class="num px-3 py-1 rounded-full bg-white text-slate-800 text-[11px] font-semibold shadow-sm">+500</button>
+            <button onclick="incAmt(1000)" class="num px-3 py-1 rounded-full bg-white text-slate-800 text-[11px] font-semibold shadow-sm">+1,000</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 text-center text-[11px] mb-4">
+          <div id="mc1" class="p-2.5 rounded-2xl border font-medium">🥬<br />السوق</div>
+          <div id="mc2" class="p-2.5 rounded-2xl border font-medium">🥖<br />خبز</div>
+          <div id="mc3" class="p-2.5 rounded-2xl border font-medium">⚡<br />فواتير</div>
+          <div id="mc4" class="p-2.5 rounded-2xl border font-medium">🔒<br />خاص</div>
+        </div>
+        <button id="m-cta" onclick="closeModal()" class="w-full py-3.5 rounded-2xl font-bold text-sm shadow-lg">
+          حفظ العملية فوراً ✓
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const FINALISTS = [
+        {
+          id: 'f1',
+          num: '01',
+          name: 'الداكن الفاخر',
+          en: 'Obsidian & Luminous Lime',
+          dark: true,
+          tokens: [
+            { label: 'رئيسي 1', hex: '#151922' },
+            { label: 'رئيسي 2', hex: '#A3E635' },
+            { label: 'خفيف 1', hex: '#38BDF8' },
+            { label: 'خفيف 2', hex: '#FBBF24' },
+          ],
+          canvas: '#0B0D12',
+          ambient: 'radial-gradient(circle at 85% 0%, rgba(163,230,53,0.14), transparent 48%), radial-gradient(circle at 10% 35%, rgba(56,189,248,0.10), transparent 45%)',
+          card: '#151922',
+          border: 'rgba(148,163,184,0.14)',
+          text: '#F8FAFC',
+          muted: '#94A3B8',
+          heroBg: 'linear-gradient(135deg,#1C2230 0%,#121620 100%)',
+          heroBorder: '1px solid rgba(163,230,53,0.32)',
+          heroText: '#FFFFFF',
+          p1: '#151922',
+          p2: '#A3E635',
+          p2Text: '#0B0D12',
+          s1: '#38BDF8',
+          s1Bg: 'rgba(56,189,248,0.13)',
+          s1Border: 'rgba(56,189,248,0.28)',
+          s2: '#FBBF24',
+          s2Bg: 'rgba(251,191,36,0.13)',
+          s2Border: 'rgba(251,191,36,0.28)',
+          p2Bg: 'rgba(163,230,53,0.14)',
+          danger: '#FB7185',
+          navBg: 'rgba(18,22,32,0.95)',
+        },
+        {
+          id: 'f2',
+          num: '02',
+          name: 'المرجان الدافئ والحبر',
+          en: 'Warm Ink & Terracotta',
+          dark: false,
+          tokens: [
+            { label: 'رئيسي 1', hex: '#1F242D' },
+            { label: 'رئيسي 2', hex: '#E05A47' },
+            { label: 'خفيف 1', hex: '#10B981' },
+            { label: 'خفيف 2', hex: '#D97706' },
+          ],
+          canvas: '#FDFBF9',
+          ambient: 'radial-gradient(circle at 90% 0%, rgba(224,90,71,0.10), transparent 46%), radial-gradient(circle at 5% 45%, rgba(217,119,6,0.08), transparent 45%)',
+          card: '#FFFFFF',
+          border: '#EFE8E1',
+          text: '#1F242D',
+          muted: '#78716C',
+          heroBg: 'linear-gradient(135deg,#2B3240 0%,#1F242D 100%)',
+          heroBorder: '1px solid rgba(224,90,71,0.25)',
+          heroText: '#FFFFFF',
+          p1: '#1F242D',
+          p2: '#E05A47',
+          p2Text: '#FFFFFF',
+          s1: '#10B981',
+          s1Bg: '#ECFDF5',
+          s1Border: '#A7F3D0',
+          s2: '#D97706',
+          s2Bg: '#FFFBEB',
+          s2Border: '#FDE68A',
+          p2Bg: '#FFF1EE',
+          danger: '#E05A47',
+          navBg: 'rgba(255,255,255,0.96)',
+        },
+        {
+          id: 'f3',
+          num: '03',
+          name: 'الأزرق الحيوي والتوتي',
+          en: 'Ultramarine & Berry Rose',
+          dark: false,
+          tokens: [
+            { label: 'رئيسي 1', hex: '#3B63F6' },
+            { label: 'رئيسي 2', hex: '#F43F5E' },
+            { label: 'خفيف 1', hex: '#818CF8' },
+            { label: 'خفيف 2', hex: '#14B8A6' },
+          ],
+          canvas: '#F7F9FF',
+          ambient: 'radial-gradient(circle at 85% 0%, rgba(59,99,246,0.12), transparent 46%), radial-gradient(circle at 10% 45%, rgba(244,63,94,0.09), transparent 45%)',
+          card: '#FFFFFF',
+          border: '#E4EAFF',
+          text: '#0F172A',
+          muted: '#64748B',
+          heroBg: 'linear-gradient(135deg,#4F75FF 0%,#3B63F6 60%,#2A4CD6 100%)',
+          heroBorder: 'none',
+          heroText: '#FFFFFF',
+          p1: '#3B63F6',
+          p2: '#F43F5E',
+          p2Text: '#FFFFFF',
+          s1: '#6366F1',
+          s1Bg: '#EEF2FF',
+          s1Border: '#C7D2FE',
+          s2: '#14B8A6',
+          s2Bg: '#F0FDFA',
+          s2Border: '#99F6E4',
+          p2Bg: '#FFF1F2',
+          danger: '#F43F5E',
+          navBg: 'rgba(255,255,255,0.96)',
+        },
+        {
+          id: 'f4',
+          num: '04',
+          name: 'الكحلي وألوان KPI',
+          en: 'Slate Navy & Turquoise Trio',
+          dark: false,
+          tokens: [
+            { label: 'رئيسي 1', hex: '#1E293B' },
+            { label: 'رئيسي 2', hex: '#14B8A6' },
+            { label: 'خفيف 1', hex: '#F59E0B' },
+            { label: 'خفيف 2', hex: '#FB7185' },
+          ],
+          canvas: '#F4F7FA',
+          ambient: 'radial-gradient(circle at 85% 0%, rgba(20,184,166,0.11), transparent 46%), radial-gradient(circle at 8% 45%, rgba(245,158,11,0.08), transparent 44%)',
+          card: '#FFFFFF',
+          border: '#E2E8F0',
+          text: '#1E293B',
+          muted: '#64748B',
+          heroBg: 'linear-gradient(135deg,#2B3B52 0%,#1E293B 100%)',
+          heroBorder: '1px solid rgba(20,184,166,0.28)',
+          heroText: '#FFFFFF',
+          p1: '#1E293B',
+          p2: '#14B8A6',
+          p2Text: '#FFFFFF',
+          s1: '#F59E0B',
+          s1Bg: '#FFFBEB',
+          s1Border: '#FDE68A',
+          s2: '#FB7185',
+          s2Bg: '#FFF1F2',
+          s2Border: '#FECDD3',
+          p2Bg: '#F0FDFA',
+          danger: '#FB7185',
+          navBg: 'rgba(255,255,255,0.96)',
+        },
+      ];
+
+      function render() {
+        document.getElementById('grid').innerHTML = FINALISTS.map(
+          f => `
+          <article class="flex flex-col gap-3">
+            <!-- 2+2 Palette Spec Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${f.num}</span>
+                  <h2 class="inline text-sm font-bold text-slate-900 mr-1">${f.name}</h2>
+                </div>
+                <span class="text-[10px] text-slate-400">${f.en}</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 pt-1">
+                ${f.tokens
+                  .map(
+                    t => `
+                  <div class="flex flex-col items-center gap-1 bg-slate-50 rounded-xl py-1.5 px-1">
+                    <span class="token-dot" style="background:${t.hex}"></span>
+                    <span class="text-[9px] font-semibold text-slate-700">${t.label}</span>
+                    <span class="num text-[8.5px] text-slate-400">${t.hex}</span>
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Full-Clarity Phone Mockup -->
+            <div class="phone" style="background:${f.canvas};background-image:${f.ambient};color:${f.text}">
+              <!-- Status Bar -->
+              <div class="px-6 pt-3 pb-1 flex justify-between text-[11px] font-semibold opacity-80">
+                <span>9:41</span><span class="h-4 w-20 rounded-full bg-black/85"></span><span>5G</span>
+              </div>
+
+              <div class="flex-1 overflow-y-auto px-4 pb-24 space-y-3">
+                <!-- Header -->
+                <div class="flex items-center justify-between pt-1">
+                  <div>
+                    <p class="text-[11px]" style="color:${f.muted}">مساء الخير 👋</p>
+                    <h3 class="text-base font-bold">علي</h3>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full" style="background:${f.s1Bg};color:${f.s1};border:1px solid ${f.s1Border}">شريك متصل</span>
+                    <span class="h-8 w-8 rounded-full grid place-items-center text-xs" style="background:${f.card};border:1px solid ${f.border}">🔔</span>
+                  </div>
+                </div>
+
+                <!-- 7-Day Strip (shows subtle tinted border + primary 2 active pill) -->
+                <div class="flex justify-between items-center rounded-2xl px-2 py-1.5 text-[10px] font-semibold" style="background:${f.card};border:1px solid ${f.border}">
+                  <span style="color:${f.muted}">س</span>
+                  <span class="h-7 w-7 rounded-full grid place-items-center shadow-sm" style="background:${f.p2};color:${f.p2Text}">ح</span>
+                  <span style="color:${f.muted}">ن</span>
+                  <span style="color:${f.muted}">ث</span>
+                  <span style="color:${f.muted}">ر</span>
+                  <span style="color:${f.muted}">خ</span>
+                  <span style="color:${f.muted}">ج</span>
+                </div>
+
+                <!-- Hero Card (Primary 1 + Primary 2 + Soft 1 & Soft 2 multi-segment bar) -->
+                <div class="rounded-[26px] p-4 shadow-lg" style="background:${f.heroBg};color:${f.heroText};border:${f.heroBorder}">
+                  <div class="flex justify-between items-center text-[11px]">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/15">صندوق البيت · نوفمبر</span>
+                    <span class="opacity-80">👁️</span>
+                  </div>
+                  <p class="text-[11px] opacity-75 mt-2.5">الرصيد المتاح الآن</p>
+                  <p class="num text-3xl font-bold mt-0.5">28,450 <span class="text-sm font-normal opacity-80">دج</span></p>
+                  <div class="h-2 rounded-full bg-white/15 mt-3 flex gap-0.5 overflow-hidden">
+                    <div style="width:52%;background:${f.p2}"></div>
+                    <div style="width:22%;background:${f.s1}"></div>
+                    <div style="width:14%;background:${f.s2}"></div>
+                  </div>
+                  <div class="flex justify-between text-[10px] opacity-85 mt-1.5">
+                    <span>بقي 64% من الشهر</span><span>يكفي حتى آخر الشهر ✓</span>
+                  </div>
+                </div>
+
+                <!-- Analytics & Motivation Row (Donut SVG + Mini Bar Chart using ALL 4 colors!) -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <!-- Donut Card -->
+                  <div class="rounded-2xl p-3" style="background:${f.card};border:1px solid ${f.s1Border}">
+                    <p class="text-[10px] font-bold mb-2">توزيع الصرف</p>
+                    <div class="flex items-center gap-2">
+                      <svg viewBox="0 0 36 36" class="h-14 w-14 shrink-0 -rotate-90">
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="${f.border}" stroke-width="4" />
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="${f.p2}" stroke-width="4" stroke-dasharray="42 100" stroke-linecap="round" />
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="${f.s1}" stroke-width="4" stroke-dasharray="26 100" stroke-dashoffset="-45" stroke-linecap="round" />
+                        <circle cx="18" cy="18" r="14" fill="none" stroke="${f.s2}" stroke-width="4" stroke-dasharray="18 100" stroke-dashoffset="-74" stroke-linecap="round" />
+                      </svg>
+                      <div class="space-y-1 text-[9px]">
+                        <p class="flex items-center gap-1"><i class="h-2 w-2 rounded-full" style="background:${f.p2}"></i>السوق 42%</p>
+                        <p class="flex items-center gap-1"><i class="h-2 w-2 rounded-full" style="background:${f.s1}"></i>فواتير 26%</p>
+                        <p class="flex items-center gap-1"><i class="h-2 w-2 rounded-full" style="background:${f.s2}"></i>أخرى 18%</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Weekly Bars Card -->
+                  <div class="rounded-2xl p-3 flex flex-col justify-between" style="background:${f.card};border:1px solid ${f.s2Border}">
+                    <div class="flex items-center justify-between">
+                      <p class="text-[10px] font-bold">صرف الأسبوع</p>
+                      <span class="num text-[9px] font-bold px-1.5 py-0.5 rounded-full" style="background:${f.s2Bg};color:${f.s2}">-14%</span>
+                    </div>
+                    <div class="h-12 flex items-end justify-between gap-1.5 pt-2">
+                      <div class="flex-1 rounded-t-md" style="height:45%;background:${f.s1Bg};border:1px solid ${f.s1Border}"></div>
+                      <div class="flex-1 rounded-t-md" style="height:75%;background:${f.s1}"></div>
+                      <div class="flex-1 rounded-t-md" style="height:55%;background:${f.s2}"></div>
+                      <div class="flex-1 rounded-t-md" style="height:95%;background:${f.p2}"></div>
+                      <div class="flex-1 rounded-t-md" style="height:40%;background:${f.s1Bg};border:1px solid ${f.s1Border}"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Savings Goal Card (subtle Soft 2 icon + border wash) -->
+                <div class="rounded-2xl p-3 flex items-center gap-3" style="background:${f.card};border:1px solid ${f.border}">
+                  <span class="h-10 w-10 rounded-xl grid place-items-center text-lg shrink-0" style="background:${f.s2Bg};border:1px solid ${f.s2Border}">🌙</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex justify-between text-[11px] font-bold">
+                      <span>هدف صندوق رمضان</span>
+                      <span class="num" style="color:${f.s2}">60%</span>
+                    </div>
+                    <div class="h-2 rounded-full mt-1.5 overflow-hidden" style="background:${f.s2Bg}">
+                      <div class="h-full rounded-full" style="width:60%;background:${f.s2}"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Recent Transactions (Soft 1 & Soft 2 icon washes) -->
+                <div class="rounded-2xl p-3 space-y-2.5 text-[11px]" style="background:${f.card};border:1px solid ${f.border}">
+                  <div class="flex items-center gap-2.5">
+                    <span class="h-9 w-9 rounded-xl grid place-items-center text-base" style="background:${f.p2Bg}">🥬</span>
+                    <div class="flex-1 min-w-0"><p class="font-semibold truncate">السوق والخضر</p><p class="text-[10px]" style="color:${f.muted}">اليوم · صندوق البيت</p></div>
+                    <span class="num font-bold">-1,850 دج</span>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <span class="h-9 w-9 rounded-xl grid place-items-center text-base" style="background:${f.s1Bg}">⚡</span>
+                    <div class="flex-1 min-w-0"><p class="font-semibold truncate">فاتورة الإنترنت</p><p class="text-[10px]" style="color:${f.muted}">أمس · صندوق البيت</p></div>
+                    <span class="num font-bold">-2,400 دج</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Navigation -->
+              <nav class="absolute bottom-0 inset-x-0 px-5 pt-2 pb-3 flex items-center justify-between text-[10px] backdrop-blur" style="background:${f.navBg};border-top:1px solid ${f.border}">
+                <span class="font-bold" style="color:${f.p2}">🏠 الرئيسية</span>
+                <span style="color:${f.muted}">📋 العمليات</span>
+                <button
+                  onclick="openModal('${f.id}')"
+                  class="-mt-7 h-13 w-13 px-4 py-2.5 rounded-full text-xl font-bold shadow-lg active:scale-95 transition"
+                  style="background:${f.p2};color:${f.p2Text};border:4px solid ${f.canvas}"
+                  title="تجربة الإدخال السريع"
+                >+</button>
+                <span style="color:${f.muted}">👛 الصندوق</span>
+                <span style="color:${f.muted}">🎯 الميزانية</span>
+              </nav>
+            </div>
+          </article>
+        `
+        ).join('');
+      }
+
+      function setView(v) {
+        const g = document.getElementById('grid');
+        g.classList.toggle('mode-2x2', v === '2x2');
+        document.getElementById('btn-row').className =
+          v === 'row'
+            ? 'px-4 py-2 rounded-lg font-semibold bg-slate-900 text-white transition'
+            : 'px-4 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('btn-2x2').className =
+          v === '2x2'
+            ? 'px-4 py-2 rounded-lg font-semibold bg-slate-900 text-white transition'
+            : 'px-4 py-2 rounded-lg font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      function openModal(id) {
+        const f = FINALISTS.find(x => x.id === id);
+        const shell = document.getElementById('m-shell');
+        shell.style.background = f.card;
+        shell.style.color = f.text;
+        shell.style.borderColor = f.border;
+        document.getElementById('m-title').textContent = `إدخال سريع — ${f.name}`;
+        const box = document.getElementById('m-amt-box');
+        box.style.background = f.p2Bg;
+        box.style.borderColor = f.s1Border;
+        const tiles = [
+          { el: 'mc1', bg: f.p2Bg, bd: f.border },
+          { el: 'mc2', bg: f.s1Bg, bd: f.s1Border },
+          { el: 'mc3', bg: f.s2Bg, bd: f.s2Border },
+          { el: 'mc4', bg: f.dark ? 'rgba(255,255,255,0.06)' : '#F8FAFC', bd: f.border },
+        ];
+        tiles.forEach(t => {
+          const el = document.getElementById(t.el);
+          el.style.background = t.bg;
+          el.style.borderColor = t.bd;
+        });
+        const cta = document.getElementById('m-cta');
+        cta.style.background = f.p2;
+        cta.style.color = f.p2Text;
+        document.getElementById('modal').classList.remove('hidden');
+      }
+      function closeModal() {
+        document.getElementById('modal').classList.add('hidden');
+      }
+      function incAmt(n) {
+        const el = document.getElementById('m-amt');
+        el.value = (Number(el.value) || 0) + n;
+      }
+      render();
+    </script>
+  </body>
+</html>

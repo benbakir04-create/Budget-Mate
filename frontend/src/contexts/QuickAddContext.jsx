@@ -8,12 +8,28 @@ const QuickAddContext = createContext({ openQuickAdd: () => {}, savedCount: 0 })
 
 export const QuickAddProvider = ({ children }) => {
   const { user } = useAuth();
-  // false when closed, otherwise the kind to open on: 'expense' or 'income'.
-  const [open, setOpen] = useState(false);
+  // null when closed, otherwise { kind, categoryId?, amount?, note? }.
+  const [config, setConfig] = useState(null);
   const [savedCount, setSavedCount] = useState(0);
 
-  const openQuickAdd = useCallback(kind => setOpen(kind === 'income' ? 'income' : 'expense'), []);
-  const close = useCallback(() => setOpen(false), []);
+  const openQuickAdd = useCallback(arg => {
+    if (arg && typeof arg === 'object' && !('nativeEvent' in arg)) {
+      setConfig({
+        kind: arg.kind === 'income' ? 'income' : 'expense',
+        categoryId: arg.categoryId || '',
+        amount: arg.amount ? String(arg.amount) : '',
+        note: arg.note || '',
+      });
+    } else {
+      setConfig({
+        kind: arg === 'income' ? 'income' : 'expense',
+        categoryId: '',
+        amount: '',
+        note: '',
+      });
+    }
+  }, []);
+  const close = useCallback(() => setConfig(null), []);
   const onSaved = useCallback(() => setSavedCount(n => n + 1), []);
   const value = useMemo(() => ({ openQuickAdd, savedCount }), [openQuickAdd, savedCount]);
 
@@ -21,8 +37,11 @@ export const QuickAddProvider = ({ children }) => {
     <QuickAddContext.Provider value={value}>
       {children}
       <QuickAdd
-        open={!!open && !!user}
-        initialKind={open || 'expense'}
+        open={!!config && !!user}
+        initialKind={config?.kind || 'expense'}
+        initialCategoryId={config?.categoryId || ''}
+        initialAmount={config?.amount || ''}
+        initialNote={config?.note || ''}
         onClose={close}
         onSaved={onSaved}
         user={user}
