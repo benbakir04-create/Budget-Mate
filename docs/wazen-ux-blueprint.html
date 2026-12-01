@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>وازن — الهيكل المقترح للصفحات (ألوان 04 + D1 | أيقونات SVG)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Readex Pro"', 'Tahoma', 'sans-serif'] },
+            colors: {
+              brand: { 50: '#F0FDFA', 100: '#CCFBF1', 400: '#2DD4BF', 500: '#14B8A6', 600: '#0D9488' },
+              sun: { 50: '#FFFBEB', 100: '#FEF3C7', 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' },
+              alert: { 50: '#FFF1F2', 100: '#FFE4E6', 400: '#FB7185', 500: '#F43F5E' },
+              canvas: '#F8F9F8',
+              ink: '#1E293B',
+              night: { DEFAULT: '#090E1A', card: '#121A2D', line: '#1E293B' },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Readex Pro', Tahoma, sans-serif;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+      .hero-day {
+        background:
+          radial-gradient(circle at 12% -10%, rgba(20, 184, 166, 0.24) 0 36%, transparent 36.5%),
+          radial-gradient(circle at 88% 118%, rgba(245, 158, 11, 0.14) 0 30%, transparent 30.5%),
+          linear-gradient(145deg, #29384d 0%, #1e293b 62%, #141d2b 100%);
+      }
+      .dark .hero-day {
+        background:
+          radial-gradient(circle at 12% -10%, rgba(45, 212, 191, 0.22) 0 36%, transparent 36.5%),
+          radial-gradient(circle at 88% 118%, rgba(251, 191, 36, 0.1) 0 28%, transparent 28.5%),
+          linear-gradient(145deg, #1b2845 0%, #121a2d 62%, #0c1322 100%);
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .drawer-panel {
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-200 dark:bg-[#05080F] text-ink dark:text-slate-100 py-6 px-4 transition-colors">
+    <!-- Top Controls -->
+    <div class="max-w-4xl mx-auto mb-5 bg-white dark:bg-night-card border border-slate-200 dark:border-night-line rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <h1 class="text-sm font-bold">الهيكل المقترح لـ «وازن» (أسلوب Revolut × Copilot)</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          4 تبويبات نظيفة + زر <strong>+</strong> وسطي · أيقونات SVG صافية · ألوان 04 (نهار) و D1 (ليل)
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          onclick="toggleDark()"
+          id="mode-btn"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-ink text-white dark:bg-brand-400 dark:text-night transition"
+        >
+          تبديل إلى الليلي (D1)
+        </button>
+      </div>
+    </div>
+
+    <!-- Phone Preview -->
+    <div class="flex justify-center">
+      <div class="relative w-[392px] h-[820px] rounded-[46px] border-[10px] border-slate-900 dark:border-slate-800 bg-canvas dark:bg-night shadow-2xl overflow-hidden flex flex-col">
+        <!-- Status Bar -->
+        <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold opacity-75">
+          <span>9:41</span>
+          <span class="h-5 w-24 rounded-full bg-slate-950"></span>
+          <span>5G · 94%</span>
+        </div>
+
+        <!-- ==================== TAB 1: HOME (الرئيسية — بلا منزلق وبلا زحمة) ==================== -->
+        <main id="tab-home" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-24 space-y-3.5">
+          <!-- Clean Header: Drawer Menu + Active Custody Pill + Bell -->
+          <header class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-2">
+              <button
+                onclick="openDrawer()"
+                class="h-10 w-10 rounded-2xl bg-white dark:bg-night-card border border-slate-200/80 dark:border-night-line grid place-items-center text-ink dark:text-white hover:border-brand-400 transition"
+                title="القائمة الجانبية والصناديق"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 7h16M4 12h12M4 17h16"/></svg>
+              </button>
+              <button
+                onclick="openDrawer()"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white dark:bg-night-card border border-slate-200/80 dark:border-night-line hover:border-brand-400 transition"
+              >
+                <span class="h-2 w-2 rounded-full bg-brand-500"></span>
+                <span id="header-fund-name" class="text-xs font-bold">صندوق البيت</span>
+                <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+            <button onclick="switchTab('funds')" class="relative h-10 w-10 rounded-2xl bg-white dark:bg-night-card border border-slate-200/80 dark:border-night-line grid place-items-center text-slate-600 dark:text-slate-300" title="طلبيات وإشعارات">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-alert-500"></span>
+            </button>
+          </header>
+
+          <!-- 1. Clean General Budget Hero Card -->
+          <section class="hero-day rounded-[28px] p-5 text-white border border-brand-500/25 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span id="h-signal" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-400/20 text-brand-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
+                في المسار الآمن
+              </span>
+              <button onclick="toggleEye()" class="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center" title="إخفاء الرصيد">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+
+            <p id="h-fund-title" class="text-xs text-slate-300 mt-3">الباقي في صندوق البيت</p>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="h-remaining" class="num text-[38px] leading-tight font-bold tracking-tight">28,450</span>
+              <span class="text-sm text-slate-300">دج</span>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="h-2 rounded-full bg-white/15 mt-4 overflow-hidden">
+              <div id="h-bar" class="h-full rounded-full bg-brand-400 transition-all duration-300" style="width: 37%"></div>
+            </div>
+
+            <!-- Spent vs Total Budget -->
+            <div class="grid grid-cols-2 gap-3 mt-4 pt-3.5 border-t border-white/10 text-xs">
+              <div>
+                <p class="text-[10.5px] text-slate-400">المصروف حتى الآن</p>
+                <p id="h-spent" class="num font-bold text-alert-400 mt-0.5">16,550 دج</p>
+              </div>
+              <div class="text-left">
+                <p class="text-[10.5px] text-slate-400">إجمالي الميزانية</p>
+                <p id="h-total" class="num font-bold text-white mt-0.5">45,000 دج</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Option B Visual Pulse Row (توزيع الصرف + صرف الأسبوع — النقر يفتح التقارير) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              onclick="switchTab('reports')"
+              class="text-right bg-white dark:bg-night-card rounded-2xl p-3 border border-sun-200 dark:border-sun-500/25 hover:border-brand-400 transition"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold">توزيع الصرف</span>
+                <span class="text-[9.5px] text-slate-400">التقرير ←</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg viewBox="0 0 36 36" class="h-12 w-12 shrink-0 -rotate-90">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" class="text-slate-100 dark:text-night-line" stroke-width="4" />
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#14B8A6" stroke-width="4" stroke-dasharray="46 100" stroke-linecap="round" />
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#F59E0B" stroke-width="4" stroke-dasharray="28 100" stroke-dashoffset="-49" stroke-linecap="round" />
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#FB7185" stroke-width="4" stroke-dasharray="16 100" stroke-dashoffset="-80" stroke-linecap="round" />
+                </svg>
+                <div class="space-y-0.5 text-[9.5px]">
+                  <p class="flex items-center gap-1"><i class="h-1.5 w-1.5 rounded-full bg-brand-500"></i>السوق 46%</p>
+                  <p class="flex items-center gap-1"><i class="h-1.5 w-1.5 rounded-full bg-sun-500"></i>فواتير 28%</p>
+                  <p class="flex items-center gap-1"><i class="h-1.5 w-1.5 rounded-full bg-alert-400"></i>أخرى 16%</p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              onclick="switchTab('reports')"
+              class="text-right bg-white dark:bg-night-card rounded-2xl p-3 border border-alert-200 dark:border-alert-500/25 hover:border-brand-400 transition flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold">صرف الأسبوع</span>
+                <span class="num text-[9.5px] font-bold px-1.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400">-14%</span>
+              </div>
+              <div class="h-11 flex items-end justify-between gap-1.5 pt-2">
+                <div class="flex-1 rounded-t-md bg-brand-500/35" style="height:45%"></div>
+                <div class="flex-1 rounded-t-md bg-brand-500" style="height:75%"></div>
+                <div class="flex-1 rounded-t-md bg-sun-500" style="height:55%"></div>
+                <div class="flex-1 rounded-t-md bg-alert-400" style="height:95%"></div>
+                <div class="flex-1 rounded-t-md bg-brand-500/45" style="height:40%"></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 4. Two Primary Action Buttons (إدخال سريع واضح + المجالات) -->
+          <div class="grid grid-cols-[1.4fr_1fr] gap-2.5">
+            <button
+              onclick="openSheet()"
+              class="flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-bold text-sm shadow-md shadow-brand-500/20 active:scale-[0.99] transition"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+              تسجيل مصروف سريع
+            </button>
+            <button
+              onclick="switchTab('categories')"
+              class="flex items-center justify-center gap-1.5 py-3.5 rounded-2xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-line font-semibold text-xs hover:border-brand-400 transition"
+            >
+              <svg class="h-4 w-4 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              المجالات
+            </button>
+          </div>
+
+          <!-- 4. Calm Recent Activity (آخر 3 عمليات فقط — صفر زحمة) -->
+          <section class="bg-white dark:bg-night-card rounded-3xl p-4 border border-slate-200/75 dark:border-night-line">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold">آخر الحركات</h3>
+              <button onclick="switchTab('categories')" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">كل المجالات ←</button>
+            </div>
+            <div id="h-recent" class="divide-y divide-slate-100 dark:divide-night-line text-xs"></div>
+          </section>
+        </main>
+
+        <!-- ==================== TAB 2: CATEGORIES (المجالات ومدى صرف كل منها) ==================== -->
+        <main id="tab-categories" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pb-24 space-y-3.5">
+          <header class="pt-1 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">مجالات الصرف</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">نوفمبر 2026 · مدى استهلاك كل مجال</p>
+            </div>
+            <span class="num text-xs font-bold px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400">37% مستهلك</span>
+          </header>
+
+          <div id="cats-list" class="space-y-2.5"></div>
+        </main>
+
+        <!-- ==================== TAB 3: FUNDS (الصناديق والطلبيات) ==================== -->
+        <main id="tab-funds" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pb-24 space-y-3.5">
+          <header class="pt-1 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">الصناديق والطلبيات</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">التمويل التشاركي واعتماد الشريك</p>
+            </div>
+            <button onclick="showToast('تمويل صندوق البيت')" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-brand-500 text-white dark:bg-brand-400 dark:text-night">+ تمويل</button>
+          </header>
+
+          <div class="bg-white dark:bg-night-card rounded-3xl p-4 border border-slate-200/75 dark:border-night-line space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">طلبية بانتظار اعتمادك</span>
+              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-sun-100 dark:bg-sun-500/15 text-sun-600 dark:text-sun-400">معلّقة</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">خضر وفواكه للأسبوع — تقديري <strong class="num">2,200 دج</strong></p>
+            <!-- Clean 3-step tracker -->
+            <div class="flex items-center justify-between text-[10px] pt-1">
+              <span class="font-semibold text-brand-500">● مطلوبة</span>
+              <span class="flex-1 h-px bg-slate-200 dark:bg-night-line mx-2"></span>
+              <span class="text-slate-400">○ معتمدة</span>
+              <span class="flex-1 h-px bg-slate-200 dark:bg-night-line mx-2"></span>
+              <span class="text-slate-400">○ مشتراة</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="showToast('تم اعتماد الطلبية ✓')" class="py-2 rounded-xl bg-brand-500 text-white dark:bg-brand-400 dark:text-night text-xs font-bold">اعتماد</button>
+              <button onclick="showToast('تم رفض الطلبية')" class="py-2 rounded-xl bg-slate-100 dark:bg-white/5 text-xs font-semibold">رفض</button>
+            </div>
+          </div>
+        </main>
+
+        <!-- ==================== TAB 4: REPORTS (التقرير والتقييم — صفحة خاصة) ==================== -->
+        <main id="tab-reports" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 pb-24 space-y-3.5">
+          <header class="pt-1 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">التقرير والتقييم</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">قراءة شهر نوفمبر ومقارنة الأداء</p>
+            </div>
+            <button onclick="showToast('تم تصدير تقرير نوفمبر (Excel / CSV)')" class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-line">تصدير Excel</button>
+          </header>
+
+          <!-- Evaluation Score Card -->
+          <section class="bg-white dark:bg-night-card rounded-3xl p-4 border border-brand-500/30 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400">تقييم الانضباط المالي</span>
+              <p class="text-lg font-bold mt-1.5">ممتاز · 84 / 100</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">صرفك أقل بـ 14% من الشهر الماضي</p>
+            </div>
+            <svg viewBox="0 0 36 36" class="h-16 w-16 shrink-0 -rotate-90">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" class="text-slate-100 dark:text-night-line" stroke-width="3.5" />
+              <circle cx="18" cy="18" r="14" fill="none" stroke="#14B8A6" stroke-width="3.5" stroke-dasharray="84 100" stroke-linecap="round" />
+            </svg>
+          </section>
+
+          <!-- Weekly Chart Card -->
+          <section class="bg-white dark:bg-night-card rounded-3xl p-4 border border-slate-200/75 dark:border-night-line">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="text-xs font-bold">تطوّر الصرف الأسبوعي</h3>
+              <span class="text-[10px] text-slate-400">آخر 4 أسابيع</span>
+            </div>
+            <div class="h-28 flex items-end justify-between gap-3 px-2">
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-xl bg-brand-500/80" style="height:52px"></div><span class="text-[10px] text-slate-400">أ1</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-xl bg-sun-500/85" style="height:82px"></div><span class="text-[10px] text-slate-400">أ2</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-xl bg-brand-500" style="height:64px"></div><span class="text-[10px] text-slate-400">أ3</span></div>
+              <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full rounded-t-xl bg-alert-400" style="height:96px"></div><span class="text-[10px] text-slate-400">أ4</span></div>
+            </div>
+          </section>
+
+          <!-- Insights -->
+          <section class="bg-white dark:bg-night-card rounded-3xl p-4 border border-slate-200/75 dark:border-night-line space-y-2.5 text-xs">
+            <h3 class="font-bold">خلاصة الشهر</h3>
+            <p class="flex items-center gap-2 text-brand-600 dark:text-brand-400"><span class="h-2 w-2 rounded-full bg-brand-500"></span>أفضل التزام كان في مجال «النقل» (35% فقط).</p>
+            <p class="flex items-center gap-2 text-sun-600 dark:text-sun-400"><span class="h-2 w-2 rounded-full bg-sun-500"></span>مجال «السوق» اقترب من الحد (78%).</p>
+          </section>
+
+          <!-- Archived Custodies (Read-only historical summaries in Reports) -->
+          <section class="bg-white dark:bg-night-card rounded-3xl p-4 border border-slate-200/75 dark:border-night-line space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold">أرشيف العهد المنتهية</h3>
+              <span class="text-[10px] text-slate-400">للقراءة والتصدير فقط</span>
+            </div>
+            <div id="reports-archived" class="divide-y divide-slate-100 dark:divide-night-line text-xs"></div>
+          </section>
+        </main>
+
+        <!-- Clean 4-Tab + Center + Bottom Navigation (Pure SVG Icons) -->
+        <nav class="absolute bottom-0 inset-x-0 bg-white/95 dark:bg-night-card/95 backdrop-blur border-t border-slate-200/70 dark:border-night-line px-4 pt-2 pb-4 grid grid-cols-5 items-center text-[10px]">
+          <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 font-bold text-brand-600 dark:text-brand-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            الرئيسية
+          </button>
+          <button onclick="switchTab('categories')" id="nav-categories" class="flex flex-col items-center gap-1 text-slate-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            المجالات
+          </button>
+          <div class="flex justify-center">
+            <button
+              onclick="openSheet()"
+              class="-mt-8 h-14 w-14 rounded-full bg-brand-500 dark:bg-brand-400 text-white dark:text-night shadow-lg shadow-brand-500/35 border-4 border-canvas dark:border-night grid place-items-center active:scale-95 transition"
+              title="إدخال سريع"
+            >
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <button onclick="switchTab('funds')" id="nav-funds" class="flex flex-col items-center gap-1 text-slate-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM3 10h18M16 15h2"/></svg>
+            الصناديق
+          </button>
+          <button onclick="switchTab('reports')" id="nav-reports" class="flex flex-col items-center gap-1 text-slate-400">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            التقارير
+          </button>
+        </nav>
+
+        <!-- Professional Slide-Over Side Drawer (Sticky Header + Scrollable Custodies + Collapsible Archive + Sticky Footer) -->
+        <div id="drawer-overlay" onclick="closeDrawer()" class="hidden absolute inset-0 z-40 bg-slate-950/55 backdrop-blur-[2px]">
+          <aside
+            id="drawer-panel"
+            onclick="event.stopPropagation()"
+            class="drawer-panel translate-x-full absolute inset-y-0 right-0 w-[308px] bg-white dark:bg-night-card border-l border-slate-200/80 dark:border-night-line shadow-2xl flex flex-col overflow-hidden"
+          >
+            <!-- Luxury Navy Profile & Total Liquidity Header -->
+            <div class="hero-day mx-3 mt-3 rounded-[22px] p-4 text-white border border-brand-500/25 shrink-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="h-10 w-10 rounded-2xl bg-white/15 border border-white/20 font-bold text-sm grid place-items-center">ع</span>
+                  <div>
+                    <p class="text-sm font-bold">علي بن بكير</p>
+                    <span class="inline-block text-[10px] px-2 py-0.5 mt-0.5 rounded-full bg-brand-400/20 text-brand-300 font-medium">المالك · شريك متصل</span>
+                  </div>
+                </div>
+                <button onclick="closeDrawer()" class="h-8 w-8 rounded-xl bg-white/10 hover:bg-white/20 text-xs">✕</button>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-baseline justify-between">
+                <span class="text-[11px] text-white/70">إجمالي العهد النشطة</span>
+                <span id="drawer-total" class="num text-sm font-bold text-white">98,150 دج</span>
+              </div>
+            </div>
+
+            <!-- Middle Only: Scrollable Active Custodies (No Visible Scrollbar) -->
+            <div class="flex-1 overflow-y-auto no-scrollbar px-3 py-3 space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2 px-1.5">
+                  <p class="text-[11px] font-bold text-slate-400">العهد النشطة حالياً</p>
+                  <span id="drawer-active-count" class="num text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-400/15 text-brand-600 dark:text-brand-400">4</span>
+                </div>
+                <div id="drawer-funds" class="space-y-1.5"></div>
+                <button
+                  onclick="addTripFund()"
+                  class="mt-2.5 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-2xl border border-dashed border-brand-500/45 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-400/10 text-xs font-semibold transition"
+                >
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                  إضافة عهدة / رحلة جديدة
+                </button>
+              </div>
+
+              <!-- Link to Archived Custodies in Reports -->
+              <div class="pt-2 border-t border-slate-100 dark:border-night-line">
+                <button
+                  onclick="closeDrawer();switchTab('reports')"
+                  class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-white/5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 transition"
+                >
+                  <span class="flex items-center gap-2">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg>
+                    أرشيف العهد المنتهية
+                  </span>
+                  <span class="flex items-center gap-1 text-[10px]">
+                    <span id="drawer-archive-count" class="num px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10">4</span>
+                    ←
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sticky Refined Footer: Segmented Theme + Settings + Logout -->
+            <div class="shrink-0 p-3 space-y-2 border-t border-slate-100 dark:border-night-line bg-canvas/70 dark:bg-night/40">
+              <div class="grid grid-cols-2 bg-slate-200/70 dark:bg-night p-1 rounded-xl gap-1 text-[11px] font-semibold">
+                <button onclick="setTheme(false)" id="th-day" class="py-1.5 rounded-lg bg-white text-ink shadow-sm transition">نهاري</button>
+                <button onclick="setTheme(true)" id="th-night" class="py-1.5 rounded-lg text-slate-500 transition">ليلي</button>
+              </div>
+              <div class="flex gap-1.5 text-xs">
+                <button onclick="closeDrawer();showToast('إعدادات الحساب والعملة والأقسام')" class="flex-1 py-2 rounded-xl bg-white dark:bg-night-card border border-slate-200 dark:border-night-line font-semibold">الإعدادات</button>
+                <button onclick="closeDrawer();showToast('تسجيل الخروج')" class="px-4 py-2 rounded-xl bg-alert-50 dark:bg-alert-500/15 text-alert-500 font-semibold">خروج</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Quick-Add Bottom Sheet -->
+        <div id="sheet" class="hidden absolute inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] flex items-end">
+          <div class="w-full bg-white dark:bg-night-card rounded-t-[30px] p-5 shadow-2xl border-t border-slate-200 dark:border-night-line">
+            <span class="block mx-auto h-1.5 w-11 rounded-full bg-slate-200 dark:bg-night-line mb-3"></span>
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="text-sm font-bold">إدخال سريع</h3>
+              <button onclick="closeSheet()" class="h-8 w-8 rounded-full bg-slate-100 dark:bg-white/10 text-xs">✕</button>
+            </div>
+            <div class="rounded-2xl bg-brand-50 dark:bg-brand-400/10 p-3.5 text-center mb-3">
+              <input id="s-amt" type="number" placeholder="0" class="num w-36 bg-transparent text-center text-4xl font-bold focus:outline-none" />
+              <span class="text-sm font-semibold text-brand-600 dark:text-brand-400">دج</span>
+              <div class="flex justify-center gap-1.5 mt-2.5">
+                <button onclick="inc(200)" class="num px-3 py-1 rounded-full bg-white dark:bg-night text-xs font-semibold shadow-sm">+200</button>
+                <button onclick="inc(500)" class="num px-3 py-1 rounded-full bg-white dark:bg-night text-xs font-semibold shadow-sm">+500</button>
+                <button onclick="inc(1000)" class="num px-3 py-1 rounded-full bg-white dark:bg-night text-xs font-semibold shadow-sm">+1,000</button>
+                <button onclick="inc(2000)" class="num px-3 py-1 rounded-full bg-white dark:bg-night text-xs font-semibold shadow-sm">+2,000</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs mb-4" id="s-cats"></div>
+            <button onclick="saveTx()" class="w-full py-3.5 rounded-2xl bg-brand-500 dark:bg-brand-400 text-white dark:text-night font-bold text-sm">
+              حفظ في الصندوق ✓
+            </button>
+          </div>
+        </div>
+
+        <div id="toast" class="hidden absolute top-14 inset-x-4 z-50 bg-ink dark:bg-brand-400 text-white dark:text-night text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl text-center"></div>
+      </div>
+    </div>
+
+    <script>
+      const FUNDS = [
+        { id: 'home', name: 'صندوق البيت', tag: 'عائلي · مشترك', total: 45000, spent: 16550, archived: false },
+        { id: 'personal', name: 'مصروفي الشخصي', tag: 'خاص بالمالك', total: 20000, spent: 15800, archived: false },
+        { id: 'ramadan', name: 'صندوق رمضان', tag: 'هدف ادخار', total: 50000, spent: 5000, archived: false },
+        { id: 'trip', name: 'رحلة جيجل', tag: 'عهدة جارية', total: 30000, spent: 9500, archived: false },
+        { id: 'eid', name: 'عيد الأضحى 2026', tag: 'منتهية · جوان', total: 95000, spent: 92400, archived: true },
+        { id: 'school', name: 'الدخول المدرسي', tag: 'منتهية · سبتمبر', total: 35000, spent: 34200, archived: true },
+        { id: 'summer', name: 'عطلة الصيف', tag: 'منتهية · أوت', total: 80000, spent: 78500, archived: true },
+        { id: 'car', name: 'صيانة السيارة', tag: 'منتهية · أكتوبر', total: 22000, spent: 22000, archived: true },
+      ];
+      let archiveOpen = false;
+      const CATS = [
+        { id: 'market', name: 'السوق والخضر', spent: 15600, budget: 20000, icon: 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0' },
+        { id: 'bills', name: 'الفواتير والإنترنت', spent: 5200, budget: 5000, icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' },
+        { id: 'bread', name: 'الخبز والحليب', spent: 2800, budget: 6000, icon: 'M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z' },
+        { id: 'transport', name: 'النقل والوقود', spent: 2100, budget: 6000, icon: 'M5 17h14M6 17l1.5-6h9L18 17M7 11l1.5-4h7L17 11' },
+        { id: 'health', name: 'الصحة والصيدلية', spent: 1500, budget: 5000, icon: 'M12 5v14M5 12h14' },
+        { id: 'private', name: 'خاص بالمالك', spent: 3000, budget: 8000, priv: true, icon: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v9H5z' },
+      ];
+      let activeFund = 'home';
+      let selectedCat = 'market';
+      let hidden = false;
+      const txs = [
+        { title: 'السوق والخضر', meta: 'اليوم · صندوق البيت', amt: 1850 },
+        { title: 'الخبز والحليب', meta: 'اليوم · الشريك', amt: 150 },
+        { title: 'فاتورة الإنترنت', meta: 'أمس · صندوق البيت', amt: 2400 },
+      ];
+
+      const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n));
+
+      function render() {
+        const f = FUNDS.find(x => x.id === activeFund) || FUNDS[0];
+        document.getElementById('header-fund-name').textContent = f.name + (f.archived ? ' (أرشيف)' : '');
+        const activeList = FUNDS.filter(x => !x.archived);
+        const archivedList = FUNDS.filter(x => x.archived);
+        document.getElementById('drawer-active-count').textContent = activeList.length;
+        document.getElementById('drawer-archive-count').textContent = archivedList.length;
+
+        const rowTpl = item => {
+          const isAct = item.id === activeFund;
+          const r = item.total - item.spent;
+          return `
+            <button onclick="selectFund('${item.id}');closeDrawer()" class="w-full text-right flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border transition ${
+              isAct
+                ? 'bg-brand-50 dark:bg-brand-400/15 border-brand-500/50 text-ink dark:text-white'
+                : item.archived
+                  ? 'bg-slate-50/70 dark:bg-white/[0.03] border-transparent opacity-75 hover:opacity-100'
+                  : 'bg-canvas dark:bg-white/5 border-transparent hover:border-slate-200 dark:hover:border-night-line'
+            }">
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate">${item.name}</p>
+                <p class="text-[10px] text-slate-400">${item.tag || 'عهدة'}</p>
+              </div>
+              <span class="num text-[11px] font-bold shrink-0 ${isAct ? 'text-brand-600 dark:text-brand-400' : 'text-slate-600 dark:text-slate-300'}">${fmt(r)} دج</span>
+            </button>`;
+        };
+        document.getElementById('drawer-funds').innerHTML = activeList.map(rowTpl).join('');
+        document.getElementById('reports-archived').innerHTML = archivedList
+          .map(
+            item => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-semibold">${item.name}</p>
+              <p class="text-[10px] text-slate-400">${item.tag} · مغلقة</p>
+            </div>
+            <div class="text-left">
+              <p class="num font-bold">${fmt(item.spent)} دج</p>
+              <button onclick="showToast('تصدير تقرير «${item.name}»')" class="text-[10px] text-brand-600 dark:text-brand-400 font-semibold">تقرير PDF/Excel</button>
+            </div>
+          </div>`
+          )
+          .join('');
+        const rem = f.total - f.spent;
+        const pct = Math.min(100, Math.round((f.spent / f.total) * 100));
+        const sig = document.getElementById('h-signal');
+        const bar = document.getElementById('h-bar');
+        if (pct >= 100) {
+          sig.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-alert-500/20 text-alert-400';
+          sig.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-alert-400"></span>تجاوز الميزانية';
+          bar.className = 'h-full rounded-full bg-alert-400 transition-all duration-300';
+        } else if (pct >= 75) {
+          sig.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sun-500/20 text-sun-400';
+          sig.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-sun-400"></span>اقتربت من الحد (' + pct + '%)';
+          bar.className = 'h-full rounded-full bg-sun-400 transition-all duration-300';
+        } else {
+          sig.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-400/20 text-brand-400';
+          sig.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>في المسار الآمن ✓';
+          bar.className = 'h-full rounded-full bg-brand-400 transition-all duration-300';
+        }
+        bar.style.width = pct + '%';
+        document.getElementById('h-fund-title').textContent = `الباقي في ${f.name}`;
+        document.getElementById('h-remaining').textContent = hidden ? '••••••' : fmt(rem);
+        document.getElementById('h-spent').textContent = hidden ? '••••' : `${fmt(f.spent)} دج`;
+        document.getElementById('h-total').textContent = hidden ? '••••' : `${fmt(f.total)} دج`;
+
+        // Recent
+        document.getElementById('h-recent').innerHTML = txs
+          .slice(0, 3)
+          .map(
+            t => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div><p class="font-semibold">${t.title}</p><p class="text-[10.5px] text-slate-400">${t.meta}</p></div>
+            <span class="num font-bold">-${fmt(t.amt)} دج</span>
+          </div>`
+          )
+          .join('');
+
+        // Categories page
+        document.getElementById('cats-list').innerHTML = CATS.map(c => {
+          const p = Math.round((c.spent / c.budget) * 100);
+          const color = p >= 100 ? 'bg-alert-500' : p >= 75 ? 'bg-sun-500' : 'bg-brand-500';
+          const badge = p >= 100 ? 'text-alert-500 bg-alert-50 dark:bg-alert-500/15' : p >= 75 ? 'text-sun-600 bg-sun-50 dark:bg-sun-500/15 dark:text-sun-400' : 'text-brand-600 bg-brand-50 dark:bg-brand-400/15 dark:text-brand-400';
+          return `
+            <div class="bg-white dark:bg-night-card rounded-2xl p-3.5 border border-slate-200/75 dark:border-night-line space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="h-10 w-10 rounded-xl bg-slate-100 dark:bg-white/5 text-ink dark:text-brand-400 grid place-items-center shrink-0">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="${c.icon}"/></svg>
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold truncate">${c.name}</p>
+                    <span class="num text-[10.5px] font-bold px-2 py-0.5 rounded-full ${badge}">${p}%</span>
+                  </div>
+                  <p class="num text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${fmt(c.spent)} من ${fmt(c.budget)} دج</p>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full ${color}" style="width:${Math.min(100, p)}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // Sheet cats
+        document.getElementById('s-cats').innerHTML = CATS.map(
+          c => `
+          <button onclick="selectedCat='${c.id}';render()" class="flex items-center gap-1.5 p-2.5 rounded-xl border text-[11px] font-medium ${
+            selectedCat === c.id
+              ? 'border-brand-500 bg-brand-50 dark:bg-brand-400/15 text-ink dark:text-white'
+              : 'border-slate-200 dark:border-night-line text-slate-600 dark:text-slate-300'
+          }">
+            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${c.icon}"/></svg>
+            <span class="truncate">${c.name}</span>
+          </button>`
+        ).join('');
+      }
+
+      function selectFund(id) { activeFund = id; render(); }
+      function openDrawer() {
+        document.getElementById('drawer-overlay').classList.remove('hidden');
+        requestAnimationFrame(() => document.getElementById('drawer-panel').classList.remove('translate-x-full'));
+      }
+      function closeDrawer() {
+        document.getElementById('drawer-panel').classList.add('translate-x-full');
+        setTimeout(() => document.getElementById('drawer-overlay').classList.add('hidden'), 240);
+      }
+      function addTripFund() {
+        const n = FUNDS.filter(x => !x.archived).length + 1;
+        const id = 'trip_' + Date.now();
+        FUNDS.push({ id, name: `رحلة / عهدة #${n}`, tag: 'جارية · جديدة', total: 25000, spent: 0, archived: false });
+        activeFund = id;
+        render();
+        closeDrawer();
+        showToast(`تمت إضافة «رحلة / عهدة #${n}» والتبديل إليها ✓`);
+      }
+      function toggleArchive() {
+        archiveOpen = !archiveOpen;
+        document.getElementById('drawer-archived').classList.toggle('hidden', !archiveOpen);
+        document.getElementById('archive-chevron').classList.toggle('rotate-180', archiveOpen);
+      }
+      function toggleEye() { hidden = !hidden; render(); }
+      function switchTab(t) {
+        ['home', 'categories', 'funds', 'reports'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+          const n = document.getElementById('nav-' + id);
+          n.className = id === t
+            ? 'flex flex-col items-center gap-1 font-bold text-brand-600 dark:text-brand-400'
+            : 'flex flex-col items-center gap-1 text-slate-400';
+        });
+      }
+      function openSheet() { document.getElementById('sheet').classList.remove('hidden'); }
+      function closeSheet() { document.getElementById('sheet').classList.add('hidden'); }
+      function inc(n) { const el = document.getElementById('s-amt'); el.value = (Number(el.value) || 0) + n; }
+      function saveTx() {
+        const amt = Number(document.getElementById('s-amt').value);
+        if (!(amt > 0)) return showToast('أدخل المبلغ أولاً');
+        const f = FUNDS.find(x => x.id === activeFund);
+        const c = CATS.find(x => x.id === selectedCat);
+        f.spent += amt;
+        c.spent += amt;
+        txs.unshift({ title: c.name, meta: `الآن · ${f.name}`, amt });
+        document.getElementById('s-amt').value = '';
+        closeSheet();
+        render();
+        showToast(`تم التسجيل ✓ (${fmt(amt)} دج في ${c.name})`);
+      }
+      function setTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        document.getElementById('mode-btn').textContent = dark ? 'تبديل إلى النهاري (04)' : 'تبديل إلى الليلي (D1)';
+        document.getElementById('th-day').className = dark
+          ? 'py-1.5 rounded-lg text-slate-400 transition'
+          : 'py-1.5 rounded-lg bg-white text-ink shadow-sm transition';
+        document.getElementById('th-night').className = dark
+          ? 'py-1.5 rounded-lg bg-night-card text-brand-400 shadow-sm transition'
+          : 'py-1.5 rounded-lg text-slate-500 transition';
+      }
+      function toggleDark() {
+        setTheme(!document.documentElement.classList.contains('dark'));
+      }
+      function showToast(m) {
+        const t = document.getElementById('toast');
+        t.textContent = m;
+        t.classList.remove('hidden');
+        clearTimeout(window._t);
+        window._t = setTimeout(() => t.classList.add('hidden'), 2400);
+      }
+      render();
+    </script>
+  </body>
+</html>

@@ -108,10 +108,11 @@ const Funds = () => {
     loadAll();
   }, [loadAll, savedCount]);
 
-  // Links from the home screen open a sheet directly (?do=deposit, ?do=order).
+  // Links from the home screen or custody drawer open a sheet directly (?do=new, ?do=deposit, ?do=order).
   useEffect(() => {
     if (loading) return;
     const action = params.get('do');
+    if (action === 'new' && isOwner) setSheet('create');
     if (action === 'deposit' && isOwner && fund) setSheet('deposit');
     if (action === 'order' && funds.length) setSheet('order');
     if (action) {

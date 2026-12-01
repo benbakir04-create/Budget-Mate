@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>وازن — نموذج تفاعلي (الهاتف أولاً + الحاسوب)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Readex Pro"', 'Tahoma', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#E8F7F0',
+                100: '#D1F0E2',
+                200: '#A6E2C6',
+                400: '#36B87F',
+                500: '#12A26E',
+                600: '#0E8A5D',
+                700: '#0B7A59',
+              },
+              sun: { 100: '#FFF0C7', 400: '#F9C440', 700: '#A06A00' },
+              mint: { 100: '#CFF3DC', 600: '#0E8F58', 700: '#0B7347' },
+              alert: { 50: '#FEF0F0', 500: '#E5484D', 600: '#D2343A' },
+              canvas: '#F5F6FA',
+              soft: '#EEF0F6',
+              ink: '#161827',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: 'Readex Pro', Tahoma, sans-serif;
+        background: #e9eef3;
+        color: #161827;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .hero-grad {
+        background: linear-gradient(135deg, #16b87c 0%, #0e8a5d 55%, #0a6849 100%);
+      }
+      .sheet-enter {
+        animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen py-6 px-3">
+    <!-- Top mode switcher -->
+    <div class="max-w-6xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="h-9 w-9 rounded-xl hero-grad text-white grid place-items-center font-bold text-lg">و</span>
+        <div>
+          <h1 class="text-sm font-bold text-ink">نموذج «وازن» التفاعلي الموحّد</h1>
+          <p class="text-xs text-stone-500">خلطة التصميمات الأفضل: الإدخال السريع في الهاتف + لوحة الحاسوب</p>
+        </div>
+      </div>
+      <div class="inline-flex bg-soft p-1 rounded-xl gap-1">
+        <button
+          id="btn-mobile"
+          onclick="setMode('mobile')"
+          class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white shadow-sm transition"
+        >
+          📱 وضع الهاتف (Mobile-First)
+        </button>
+        <button
+          id="btn-desktop"
+          onclick="setMode('desktop')"
+          class="px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink transition"
+        >
+          💻 وضع الحاسوب (PosyMart Style)
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE PROTOTYPE ==================== -->
+    <div id="view-mobile" class="flex justify-center">
+      <div class="relative w-[390px] h-[815px] bg-canvas rounded-[44px] border-[10px] border-ink shadow-2xl overflow-hidden flex flex-col">
+        <!-- Status bar -->
+        <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[11px] font-semibold text-ink">
+          <span>9:41</span>
+          <span class="h-5 w-24 bg-ink rounded-full"></span>
+          <span>5G · 94%</span>
+        </div>
+
+        <!-- Scrollable body -->
+        <div class="flex-1 overflow-y-auto px-4 pb-24 space-y-4">
+          <!-- Header -->
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex items-center gap-2.5">
+              <span class="h-10 w-10 rounded-full bg-sun-100 text-sun-700 grid place-items-center font-bold">ع</span>
+              <div>
+                <p class="text-[11px] text-stone-500">مساء الخير 👋</p>
+                <h2 class="text-base font-bold text-ink">علي</h2>
+              </div>
+            </div>
+            <button
+              onclick="showToast('طلبية جديدة من الشريك: خضر وفواكه (1,800 دج)')"
+              class="relative h-10 w-10 rounded-full bg-white shadow-sm grid place-items-center text-stone-600"
+              title="الإشعارات"
+            >
+              🔔
+              <span class="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-alert-500"></span>
+            </button>
+          </div>
+
+          <!-- Emerald Hero Card (Images 2 & 4) -->
+          <section class="hero-grad rounded-[28px] p-5 text-white shadow-[0_16px_30px_rgba(18,162,110,0.32)]">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs bg-white/20 px-3 py-1 rounded-full">صندوق البيت · نوفمبر</span>
+              <button
+                onclick="togglePrivacy()"
+                id="mobile-eye"
+                class="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 grid place-items-center text-sm transition"
+                title="إخفاء أو إظهار الرصيد"
+              >
+                👁️
+              </button>
+            </div>
+            <p class="text-xs text-white/80">الرصيد المتاح الآن</p>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="m-balance" class="num text-4xl font-bold tracking-tight">28,450</span>
+              <span class="text-sm text-white/85">دج</span>
+            </div>
+            <div class="mt-3.5">
+              <div class="h-2.5 w-full rounded-full bg-white/20 overflow-hidden">
+                <div id="m-bar" class="h-full rounded-full bg-sun-400 transition-all duration-300" style="width: 64%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-white/85 mt-1.5">
+                <span id="m-pct">بقي 64% من 45,000 دج</span>
+                <span>يكفي حتى آخر الشهر ✓</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3-Stat Quick Strip (Image 4) -->
+          <section class="grid grid-cols-3 gap-2">
+            <div class="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <p class="text-[11px] text-stone-500">الدخل</p>
+              <p id="m-income" class="num text-sm font-bold text-mint-600 mt-0.5">85,000</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <p class="text-[11px] text-stone-500">المصروف</p>
+              <p id="m-expense" class="num text-sm font-bold text-alert-500 mt-0.5">16,550</p>
+            </div>
+            <div class="bg-white rounded-2xl p-3 text-center shadow-sm">
+              <p class="text-[11px] text-stone-500">الصافي</p>
+              <p id="m-net" class="num text-sm font-bold text-ink mt-0.5">68,450</p>
+            </div>
+          </section>
+
+          <!-- 4 Circular Quick Actions (Image 6) -->
+          <section class="grid grid-cols-4 gap-2 text-center">
+            <button onclick="openSheet('expense')" class="flex flex-col items-center gap-1.5">
+              <span class="h-13 w-13 p-3.5 rounded-2xl bg-brand-100 text-brand-700 font-bold text-lg shadow-sm">＋</span>
+              <span class="text-[11px] font-medium">مصروف</span>
+            </button>
+            <button onclick="openSheet('income')" class="flex flex-col items-center gap-1.5">
+              <span class="h-13 w-13 p-3.5 rounded-2xl bg-mint-100 text-mint-700 font-bold text-lg shadow-sm">↓</span>
+              <span class="text-[11px] font-medium">تمويل</span>
+            </button>
+            <button onclick="showToast('شاشة رفع الطلبية — مسار: مطلوبة ← معتمدة ← مشتراة')" class="flex flex-col items-center gap-1.5">
+              <span class="h-13 w-13 p-3.5 rounded-2xl bg-sun-100 text-sun-700 font-bold text-lg shadow-sm">🛍️</span>
+              <span class="text-[11px] font-medium">طلبية</span>
+            </button>
+            <button onclick="showToast('أهداف العائلة: صندوق رمضان 60%')" class="flex flex-col items-center gap-1.5">
+              <span class="h-13 w-13 p-3.5 rounded-2xl bg-sky-100 text-sky-700 font-bold text-lg shadow-sm">🎯</span>
+              <span class="text-[11px] font-medium">هدف</span>
+            </button>
+          </section>
+
+          <!-- Motivating Insight Pill (Image 5) -->
+          <div class="bg-brand-50 text-brand-700 rounded-2xl px-3.5 py-2.5 text-xs font-medium flex items-center gap-2">
+            <span class="h-2 w-2 rounded-full bg-brand-500 shrink-0"></span>
+            صرفك في «السوق والخضر» ما زال في المسار الآمن (58%) ✓
+          </div>
+
+          <!-- Upcoming Bills + Savings Goal (Image 2 & 3) -->
+          <section class="bg-white rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-ink">هدف العائلة القادم</h3>
+              <span class="text-[11px] text-brand-600 font-semibold">60%</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="h-11 w-11 rounded-2xl bg-brand-50 grid place-items-center text-xl">🌙</span>
+              <div class="flex-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>صندوق رمضان</span>
+                  <span class="num text-stone-500">30,000 / 50,000 دج</span>
+                </div>
+                <div class="h-2 rounded-full bg-soft mt-1.5 overflow-hidden">
+                  <div class="h-full bg-brand-500 rounded-full" style="width: 60%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Transactions -->
+          <section class="bg-white rounded-3xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold text-ink">آخر العمليات</h3>
+              <span class="text-[11px] text-brand-600">الكل</span>
+            </div>
+            <div id="m-list" class="divide-y divide-stone-100 text-xs"></div>
+          </section>
+        </div>
+
+        <!-- Light Bottom Navigation with Center Emerald + FAB (Image 4) -->
+        <nav class="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-100 px-5 pt-2 pb-4 flex items-center justify-between">
+          <button class="flex flex-col items-center gap-0.5 text-brand-600 text-[10px] font-semibold">
+            <span class="text-base">🏠</span>الرئيسية
+          </button>
+          <button class="flex flex-col items-center gap-0.5 text-stone-400 text-[10px]">
+            <span class="text-base">📋</span>العمليات
+          </button>
+          <button
+            onclick="openSheet('expense')"
+            class="-mt-7 h-14 w-14 rounded-full hero-grad text-white text-2xl font-bold shadow-[0_10px_22px_rgba(18,162,110,0.45)] border-4 border-canvas grid place-items-center active:scale-95 transition"
+            title="إضافة مصروف سريع"
+          >
+            +
+          </button>
+          <button class="flex flex-col items-center gap-0.5 text-stone-400 text-[10px]">
+            <span class="text-base">👛</span>الصندوق
+          </button>
+          <button class="flex flex-col items-center gap-0.5 text-stone-400 text-[10px]">
+            <span class="text-base">🎯</span>الميزانية
+          </button>
+        </nav>
+
+        <!-- Quick-Add Bottom Sheet (Images 4, 5, 7) -->
+        <div id="sheet-overlay" class="hidden absolute inset-0 z-40 bg-ink/45 backdrop-blur-[2px] flex items-end">
+          <div class="sheet-enter w-full bg-white rounded-t-[30px] px-4 pt-3 pb-5 shadow-2xl max-h-[88%] overflow-y-auto">
+            <span class="block mx-auto h-1.5 w-11 rounded-full bg-stone-200 mb-3"></span>
+            <div class="flex items-center justify-between mb-3">
+              <div class="grid grid-cols-2 bg-soft p-1 rounded-xl w-44 text-xs font-semibold">
+                <button id="tab-exp" onclick="setKind('expense')" class="py-1.5 rounded-lg bg-white text-ink shadow-sm">مصروف</button>
+                <button id="tab-inc" onclick="setKind('income')" class="py-1.5 rounded-lg text-stone-500">دخل</button>
+              </div>
+              <button onclick="closeSheet()" class="h-8 w-8 rounded-full bg-soft text-stone-500 text-sm">✕</button>
+            </div>
+
+            <!-- Big Amount Input (Image 7) -->
+            <div class="bg-brand-50/60 rounded-2xl py-3 px-4 text-center mb-2.5">
+              <div class="flex items-baseline justify-center gap-1.5">
+                <input
+                  id="s-amount"
+                  type="number"
+                  placeholder="0"
+                  class="num w-36 bg-transparent text-center text-4xl font-bold text-ink focus:outline-none"
+                />
+                <span class="text-sm font-semibold text-brand-700">دج</span>
+              </div>
+              <!-- Quick Amount Chips -->
+              <div class="flex justify-center gap-1.5 mt-2.5 flex-wrap">
+                <button onclick="addAmt(200)" class="num px-2.5 py-1 rounded-full bg-white text-brand-700 text-[11px] font-semibold shadow-sm hover:bg-brand-100">+200</button>
+                <button onclick="addAmt(500)" class="num px-2.5 py-1 rounded-full bg-white text-brand-700 text-[11px] font-semibold shadow-sm hover:bg-brand-100">+500</button>
+                <button onclick="addAmt(1000)" class="num px-2.5 py-1 rounded-full bg-white text-brand-700 text-[11px] font-semibold shadow-sm hover:bg-brand-100">+1,000</button>
+                <button onclick="addAmt(2000)" class="num px-2.5 py-1 rounded-full bg-white text-brand-700 text-[11px] font-semibold shadow-sm hover:bg-brand-100">+2,000</button>
+                <button onclick="clearAmt()" class="px-2 py-1 rounded-full bg-stone-200/70 text-stone-600 text-[11px]">مسح</button>
+              </div>
+            </div>
+
+            <!-- 1-Tap Frequent Presets -->
+            <div class="mb-3">
+              <p class="text-[11px] text-stone-400 mb-1.5">اختصارات سريعة (نقرة واحدة)</p>
+              <div class="flex gap-1.5 overflow-x-auto pb-1">
+                <button onclick="applyPreset('خبز وحليب', 150, 'bread')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-soft hover:bg-brand-50 text-[11px] font-medium">🥖 خبز وحليب · 150</button>
+                <button onclick="applyPreset('خضر السوق', 1200, 'market')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-soft hover:bg-brand-50 text-[11px] font-medium">🥬 خضر · 1,200</button>
+                <button onclick="applyPreset('نقل يومي', 200, 'car')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-soft hover:bg-brand-50 text-[11px] font-medium">🚗 نقل · 200</button>
+                <button onclick="applyPreset('قهوة', 150, 'coffee')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-soft hover:bg-brand-50 text-[11px] font-medium">☕ قهوة · 150</button>
+              </div>
+            </div>
+
+            <!-- Source Toggle -->
+            <div class="flex justify-center gap-2 mb-3 text-xs">
+              <button id="src-fund" onclick="setSource('fund')" class="px-3.5 py-1.5 rounded-full bg-ink text-white font-medium">صندوق البيت</button>
+              <button id="src-pocket" onclick="setSource('pocket')" class="px-3.5 py-1.5 rounded-full bg-soft text-stone-600 font-medium">من جيبي (خاص)</button>
+            </div>
+
+            <!-- Categories Grid with Private Lock Badge (Image 7) -->
+            <div id="s-cats" class="grid grid-cols-4 gap-2 mb-3"></div>
+
+            <input
+              id="s-note"
+              type="text"
+              placeholder="ملاحظة اختيارية..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-soft text-xs mb-3 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+
+            <button
+              onclick="saveEntry()"
+              class="w-full py-3 rounded-2xl hero-grad text-white font-bold text-sm shadow-lg shadow-brand-500/30 active:scale-[0.99] transition"
+            >
+              حفظ العملية فوراً ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div
+          id="toast"
+          class="hidden absolute top-14 inset-x-4 z-50 bg-ink text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-xl text-center"
+        ></div>
+      </div>
+    </div>
+
+    <!-- ==================== DESKTOP PROTOTYPE (PosyMart Style - Image 1) ==================== -->
+    <div id="view-desktop" class="hidden max-w-6xl mx-auto">
+      <div class="bg-white rounded-[28px] shadow-xl overflow-hidden grid grid-cols-[220px_1fr] min-h-[680px] border border-stone-200/70">
+        <!-- Emerald Sidebar (Image 1) -->
+        <aside class="hero-grad text-white p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2.5 mb-8">
+              <span class="h-9 w-9 rounded-xl bg-white/20 grid place-items-center font-bold text-lg">و</span>
+              <span class="font-bold text-lg">وازن</span>
+            </div>
+            <nav class="space-y-1.5 text-sm">
+              <div class="px-3.5 py-2.5 rounded-xl bg-white text-brand-700 font-semibold shadow-sm">🏠 الرئيسية</div>
+              <div class="px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 cursor-pointer">📋 العمليات</div>
+              <div class="px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 cursor-pointer">👛 الصندوق والطلبيات</div>
+              <div class="px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 cursor-pointer">🎯 الميزانيات والأهداف</div>
+              <div class="px-3.5 py-2.5 rounded-xl text-white/85 hover:bg-white/10 cursor-pointer">⚙️ الإعدادات</div>
+            </nav>
+          </div>
+          <div class="bg-white/15 rounded-2xl p-3 text-xs">
+            <p class="font-semibold">علي (المالك)</p>
+            <p class="text-white/75 mt-0.5">شريك واحد متصل · الجزائر</p>
+          </div>
+        </aside>
+
+        <!-- Main Desktop Workspace -->
+        <main class="bg-canvas p-6 space-y-5">
+          <!-- Top 4 KPI Cards (Image 1) -->
+          <div class="grid grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm">
+              <span class="text-xs text-stone-500">رصيد صندوق البيت</span>
+              <p id="d-balance" class="num text-2xl font-bold text-ink mt-1">28,450 دج</p>
+              <span class="text-[11px] text-mint-600 font-medium">بقي 64% من الشهر</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm">
+              <span class="text-xs text-stone-500">مصروف الشهر</span>
+              <p id="d-expense" class="num text-2xl font-bold text-alert-500 mt-1">16,550 دج</p>
+              <span class="text-[11px] text-stone-400">ضمن الحد الآمن ✓</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm">
+              <span class="text-xs text-stone-500">الدخل الشهري</span>
+              <p class="num text-2xl font-bold text-mint-600 mt-1">85,000 دج</p>
+              <span class="text-[11px] text-mint-600">↑ مستقر</span>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm">
+              <span class="text-xs text-stone-500">طلبيات بانتظار الاعتماد</span>
+              <p class="num text-2xl font-bold text-sun-700 mt-1">1</p>
+              <span class="text-[11px] text-sun-700">مطلوبة ← معتمدة ← مشتراة</span>
+            </div>
+          </div>
+
+          <!-- 2-Column PosyMart Split (Ledger + Instant Quick-Entry Grid) -->
+          <div class="grid grid-cols-[1.15fr_1fr] gap-5 items-start">
+            <!-- Left/Right: Live Transactions Table -->
+            <section class="bg-white rounded-3xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-base text-ink">سجل عمليات الصندوق والعائلة</h2>
+                <span class="text-xs px-3 py-1 rounded-full bg-brand-50 text-brand-700 font-medium">تصدير Excel</span>
+              </div>
+              <div id="d-list" class="divide-y divide-stone-100 text-sm"></div>
+            </section>
+
+            <!-- Quick-Entry Grid (PosyMart Style - Image 1) -->
+            <section class="bg-white rounded-3xl p-5 shadow-sm">
+              <h2 class="font-bold text-base text-ink mb-1">إدخال سريع للحاسوب</h2>
+              <p class="text-xs text-stone-500 mb-4">اختر المبلغ واضغط (+) على القسم لتسجيل الفواتير المتتالية فوراً</p>
+              <div class="flex gap-2 mb-4">
+                <input
+                  id="d-amount"
+                  type="number"
+                  value="1000"
+                  class="num flex-1 px-4 py-2.5 rounded-xl bg-soft text-lg font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                <span class="px-3 py-2.5 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm grid place-items-center">دج</span>
+              </div>
+              <div id="d-grid" class="grid grid-cols-3 gap-2.5"></div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        balance: 28450,
+        totalFund: 45000,
+        income: 85000,
+        expense: 16550,
+        hidden: false,
+        kind: 'expense',
+        source: 'fund',
+        selectedCat: 'market',
+        txs: [
+          { id: 1, title: 'خضر وفواكه', cat: 'السوق والخضر', emoji: '🥬', amount: 1850, by: 'علي · اليوم · صندوق البيت', type: 'expense' },
+          { id: 2, title: 'خبز وحليب', cat: 'الخبز والحليب', emoji: '🥖', amount: 150, by: 'الشريك · اليوم · صندوق البيت', type: 'expense' },
+          { id: 3, title: 'فاتورة الإنترنت', cat: 'فواتير', emoji: '⚡', amount: 2400, by: 'علي · أمس · صندوق البيت', type: 'expense' },
+        ],
+      };
+
+      const CATS = [
+        { id: 'market', name: 'السوق', emoji: '🥬', priv: false },
+        { id: 'bread', name: 'خبز وحليب', emoji: '🥖', priv: false },
+        { id: 'bills', name: 'فواتير', emoji: '⚡', priv: false },
+        { id: 'car', name: 'نقل', emoji: '🚗', priv: false },
+        { id: 'health', name: 'صحة', emoji: '💊', priv: false },
+        { id: 'coffee', name: 'قهوة', emoji: '☕', priv: false },
+        { id: 'kids', name: 'الأولاد', emoji: '🧸', priv: false },
+        { id: 'private', name: 'شخصي', emoji: '💼', priv: true },
+      ];
+
+      const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n));
+
+      function render() {
+        const mask = v => (state.hidden ? '••••••' : fmt(v));
+        document.getElementById('m-balance').textContent = mask(state.balance);
+        document.getElementById('m-income').textContent = mask(state.income);
+        document.getElementById('m-expense').textContent = mask(state.expense);
+        document.getElementById('m-net').textContent = mask(state.income - state.expense);
+        const pct = Math.max(0, Math.min(100, Math.round((state.balance / state.totalFund) * 100)));
+        document.getElementById('m-bar').style.width = pct + '%';
+        document.getElementById('m-pct').textContent = `بقي ${pct}% من ${fmt(state.totalFund)} دج`;
+        document.getElementById('d-balance').textContent = `${fmt(state.balance)} دج`;
+        document.getElementById('d-expense').textContent = `${fmt(state.expense)} دج`;
+
+        const rowHtml = tx => `
+          <div class="flex items-center gap-3 py-2.5">
+            <span class="h-10 w-10 rounded-2xl bg-soft grid place-items-center text-lg shrink-0">${tx.emoji}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-ink truncate">${tx.title}</p>
+              <p class="text-[11px] text-stone-400 truncate">${tx.by}</p>
+            </div>
+            <span class="num font-bold ${tx.type === 'income' ? 'text-mint-600' : 'text-ink'}">${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount)} دج</span>
+          </div>`;
+
+        document.getElementById('m-list').innerHTML = state.txs.slice(0, 5).map(rowHtml).join('');
+        document.getElementById('d-list').innerHTML = state.txs.map(rowHtml).join('');
+
+        document.getElementById('s-cats').innerHTML = CATS.map(
+          c => `
+          <button onclick="selectCat('${c.id}')" class="relative flex flex-col items-center gap-1 p-2 rounded-2xl border-2 text-[11px] font-medium transition ${
+            state.selectedCat === c.id ? 'border-brand-500 bg-brand-50 text-ink' : 'border-transparent bg-soft/60 text-stone-600'
+          }">
+            ${c.priv ? '<span class="absolute top-1 left-1 text-[9px]" title="قسم خاص بالمالك">🔒</span>' : ''}
+            <span class="text-xl">${c.emoji}</span>
+            <span>${c.name}</span>
+          </button>`
+        ).join('');
+
+        document.getElementById('d-grid').innerHTML = CATS.map(
+          c => `
+          <button onclick="desktopQuickAdd('${c.id}')" class="relative flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-canvas hover:bg-brand-50 border border-stone-200/70 hover:border-brand-400 transition group">
+            ${c.priv ? '<span class="absolute top-1.5 left-1.5 text-[10px]">🔒</span>' : ''}
+            <span class="text-2xl">${c.emoji}</span>
+            <span class="text-xs font-semibold text-ink">${c.name}</span>
+            <span class="mt-0.5 h-6 w-6 rounded-full bg-brand-500 text-white text-sm font-bold grid place-items-center group-hover:scale-110 transition">+</span>
+          </button>`
+        ).join('');
+      }
+
+      function setMode(mode) {
+        document.getElementById('view-mobile').classList.toggle('hidden', mode !== 'mobile');
+        document.getElementById('view-desktop').classList.toggle('hidden', mode !== 'desktop');
+        document.getElementById('btn-mobile').className =
+          mode === 'mobile'
+            ? 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white shadow-sm transition'
+            : 'px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink transition';
+        document.getElementById('btn-desktop').className =
+          mode === 'desktop'
+            ? 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white shadow-sm transition'
+            : 'px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-ink transition';
+      }
+
+      function togglePrivacy() {
+        state.hidden = !state.hidden;
+        document.getElementById('mobile-eye').textContent = state.hidden ? '🙈' : '👁️';
+        render();
+      }
+      function openSheet(kind) {
+        setKind(kind || 'expense');
+        document.getElementById('sheet-overlay').classList.remove('hidden');
+      }
+      function closeSheet() {
+        document.getElementById('sheet-overlay').classList.add('hidden');
+      }
+      function setKind(k) {
+        state.kind = k;
+        document.getElementById('tab-exp').className = k === 'expense' ? 'py-1.5 rounded-lg bg-white text-ink shadow-sm' : 'py-1.5 rounded-lg text-stone-500';
+        document.getElementById('tab-inc').className = k === 'income' ? 'py-1.5 rounded-lg bg-white text-ink shadow-sm' : 'py-1.5 rounded-lg text-stone-500';
+      }
+      function setSource(s) {
+        state.source = s;
+        document.getElementById('src-fund').className = s === 'fund' ? 'px-3.5 py-1.5 rounded-full bg-ink text-white font-medium' : 'px-3.5 py-1.5 rounded-full bg-soft text-stone-600 font-medium';
+        document.getElementById('src-pocket').className = s === 'pocket' ? 'px-3.5 py-1.5 rounded-full bg-ink text-white font-medium' : 'px-3.5 py-1.5 rounded-full bg-soft text-stone-600 font-medium';
+      }
+      function selectCat(id) {
+        state.selectedCat = id;
+        render();
+      }
+      function addAmt(n) {
+        const el = document.getElementById('s-amount');
+        el.value = (Number(el.value) || 0) + n;
+      }
+      function clearAmt() {
+        document.getElementById('s-amount').value = '';
+      }
+      function applyPreset(note, amt, cat) {
+        document.getElementById('s-amount').value = amt;
+        document.getElementById('s-note').value = note;
+        state.selectedCat = cat;
+        render();
+      }
+      function saveEntry() {
+        const amt = Number(document.getElementById('s-amount').value);
+        if (!(amt > 0)) return showToast('أدخل المبلغ أولاً');
+        const cat = CATS.find(c => c.id === state.selectedCat) || CATS[0];
+        const note = document.getElementById('s-note').value.trim() || cat.name;
+        if (state.kind === 'income') {
+          state.income += amt;
+          state.balance += amt;
+        } else {
+          state.expense += amt;
+          if (state.source === 'fund') state.balance -= amt;
+        }
+        state.txs.unshift({
+          id: Date.now(),
+          title: note,
+          cat: cat.name,
+          emoji: cat.emoji,
+          amount: amt,
+          by: `علي · الآن · ${state.source === 'fund' ? 'صندوق البيت' : 'خاص'}`,
+          type: state.kind,
+        });
+        document.getElementById('s-amount').value = '';
+        document.getElementById('s-note').value = '';
+        closeSheet();
+        render();
+        showToast(`تم التسجيل ✓ (${fmt(amt)} دج في ${cat.name}) — ما زلت ضمن الميزانية`);
+      }
+      function desktopQuickAdd(catId) {
+        const amt = Number(document.getElementById('d-amount').value);
+        if (!(amt > 0)) return;
+        const cat = CATS.find(c => c.id === catId);
+        state.expense += amt;
+        state.balance -= amt;
+        state.txs.unshift({
+          id: Date.now(),
+          title: cat.name,
+          cat: cat.name,
+          emoji: cat.emoji,
+          amount: amt,
+          by: 'علي · الآن · إدخال سريع',
+          type: 'expense',
+        });
+        render();
+      }
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => t.classList.add('hidden'), 2800);
+      }
+      render();
+    </script>
+  </body>
+</html>

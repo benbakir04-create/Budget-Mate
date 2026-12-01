@@ -5,12 +5,12 @@ import { useQuickAdd } from '../contexts/QuickAddContext';
 import Sidebar from '../components/common/Sidebar';
 import Money from '../components/common/Money';
 import Icon from '../components/common/Icon';
-import CategoryIcon, { categoryTint } from '../components/common/CategoryIcon';
+import CategoryIcon from '../components/common/CategoryIcon';
 import { transactionService } from '../services/transactionService';
 import { budgetService } from '../services/budgetService';
 import { jointFundService } from '../services/jointFundService';
 import { categoryService } from '../services/categoryService';
-import { amountSign, budgetStatus, fundOutlook } from '../utils/money';
+import { amountSign, fundOutlook } from '../utils/money';
 import { smartInsight } from '../utils/insight';
 import useCountUp from '../hooks/useCountUp';
 import BalanceGauge from '../components/home/BalanceGauge';
@@ -31,41 +31,10 @@ const outlookText = outlook => {
   return `بهذا المعدّل يكفي حتى ${formatDate(outlook.runsOutOn)}`;
 };
 
-// The badge on a category card: its share of the budget when it has one.
-const budgetBadge = budget => {
-  if (!budget || !(Number(budget.amount) > 0)) return null;
-  const { pct, state } = budgetStatus(budget);
-  if (state === 'over') return { text: 'تجاوز', className: 'bg-alert-500 text-white' };
-  if (state === 'near') return { text: `${pct}%`, className: 'bg-sun-400 text-ink' };
-  return { text: `${pct}%`, className: 'bg-white/80 dark:bg-white/10 text-ink dark:text-white' };
-};
-
 const amountTone = type => {
   if (type === 'income') return 'text-mint-600 dark:text-mint-400';
   if (type === 'transfer') return 'text-brand-600 dark:text-brand-300';
   return 'text-ink dark:text-white';
-};
-
-const QuickAction = ({ icon, label, className, to, onClick }) => {
-  const inner = (
-    <>
-      <span className={`h-14 w-14 rounded-[20px] grid place-items-center ${className}`}>
-        <Icon name={icon} className="h-6 w-6" />
-      </span>
-      <span className="text-xs font-medium text-ink dark:text-stone-200">{label}</span>
-    </>
-  );
-  const cls =
-    'flex flex-col items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-2xl';
-  return to ? (
-    <Link to={to} className={cls}>
-      {inner}
-    </Link>
-  ) : (
-    <button type="button" onClick={onClick} className={cls}>
-      {inner}
-    </button>
-  );
 };
 
 const INSIGHT_TONE = {
@@ -205,8 +174,6 @@ const Dashboard = () => {
   const fund = activeFund;
   const fundSpent = fund ? fundSpentById?.[fund.id] || 0 : 0;
   const categoryById = new Map(categories.map(c => [c.id, c]));
-  const budgetByCategory = new Map(budgets.map(b => [b.categoryId, b]));
-  const topCategories = (month.expenseByCategory || []).slice(0, 4);
   const quickExpenseCategories = categories.filter(c => c.type === 'expense').slice(0, 6);
   const outlook = fund ? fundOutlook({ balance: fund.balance, spent: fundSpent }) : null;
 
@@ -527,112 +494,27 @@ const Dashboard = () => {
 
             {insight && <InsightCard insight={insight} />}
 
-            {/* Quick actions */}
-            <nav aria-label="إجراءات سريعة" className="grid grid-cols-4 gap-2">
-              {/* The «+» in the bottom bar records an expense, so this one records income. */}
-              <QuickAction
-                icon="down"
-                label="دخل"
-                onClick={() => openQuickAdd('income')}
-                className="bg-mint-100 text-mint-700 dark:bg-mint-500/15 dark:text-mint-300"
-              />
-              {isPartner ? (
-                <QuickAction
-                  icon="list"
-                  label="العمليات"
-                  to="/transactions"
-                  className="bg-sun-100 text-sun-700 dark:bg-sun-500/15 dark:text-sun-300"
+            {/* Clean Primary Action Row (04 + D1 unified) */}
+            <div className="grid grid-cols-[1.45fr_1fr] gap-2.5">
+              <button
+                type="button"
+                onClick={() => openQuickAdd('expense')}
+                className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-bold text-sm shadow-md shadow-brand-500/20 active:scale-[0.99] transition"
+              >
+                <Icon name="plus" className="h-4 w-4" strokeWidth={2.6} />
+                تسجيل مصروف سريع
+              </button>
+              <Link
+                to={isPartner ? '/funds?tab=orders&do=order' : '/funds?do=deposit'}
+                className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line text-ink dark:text-white hover:border-brand-400 font-semibold text-xs transition"
+              >
+                <Icon
+                  name={isPartner ? 'bag' : 'down'}
+                  className="h-4 w-4 text-brand-600 dark:text-brand-400"
                 />
-              ) : (
-                <QuickAction
-                  icon="down"
-                  label="تمويل"
-                  to="/funds?do=deposit"
-                  className="bg-sun-100 text-sun-700 dark:bg-sun-500/15 dark:text-sun-300"
-                />
-              )}
-              <QuickAction
-                icon="bag"
-                label="طلبية"
-                to="/funds?tab=orders&do=order"
-                className="bg-pink-100 text-pink-700 dark:bg-pink-500/15 dark:text-pink-300"
-              />
-              <QuickAction
-                icon="target"
-                label="ميزانية"
-                to="/budget"
-                className="bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-              />
-            </nav>
-
-            {/* Categories this month */}
-            <section aria-labelledby="h-cats">
-              <div className="flex items-baseline justify-between mb-3">
-                <h2 id="h-cats" className="text-base font-semibold text-ink dark:text-white">
-                  أين ذهب المال هذا الشهر؟
-                </h2>
-                <Link
-                  to="/budget"
-                  className="text-sm text-brand-600 dark:text-brand-300 font-medium"
-                >
-                  الميزانيات
-                </Link>
-              </div>
-              {topCategories.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3">
-                  {topCategories.map(({ categoryId, total }) => {
-                    const category = categoryById.get(categoryId);
-                    const badge = budgetBadge(budgetByCategory.get(categoryId));
-                    return (
-                      <Link
-                        key={categoryId}
-                        to="/transactions"
-                        className="rounded-[24px] p-4 bg-soft dark:bg-white/5 flex flex-col gap-3 transition-transform hover:-translate-y-0.5"
-                        style={{ backgroundColor: categoryTint(category?.color, '2E') }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <CategoryIcon
-                            category={category}
-                            tinted={false}
-                            className="h-10 w-10 text-lg !bg-white/80 dark:!bg-white/10"
-                          />
-                          {badge && (
-                            <span
-                              className={`text-[11.5px] font-semibold px-2.5 py-0.5 rounded-full ${badge.className}`}
-                            >
-                              {badge.text}
-                            </span>
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-ink dark:text-white truncate">
-                            {category?.nameAr || category?.name || 'بلا قسم'}
-                          </p>
-                          <Money
-                            amount={total}
-                            currency={currency}
-                            className="text-lg font-bold text-ink dark:text-white"
-                          />
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="premium-card p-5 text-center">
-                  <p className="text-stone-500 dark:text-stone-400 mb-3">
-                    لا مصاريف هذا الشهر بعد.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={openQuickAdd}
-                    className="px-5 min-h-[44px] rounded-2xl bg-brand-500 text-white font-medium"
-                  >
-                    سجّل أول مصروف
-                  </button>
-                </div>
-              )}
-            </section>
+                {isPartner ? 'رفع طلبية' : 'تمويل الصندوق'}
+              </Link>
+            </div>
           </div>
 
           {/* Desktop quick-entry grid + Recent transactions */}
