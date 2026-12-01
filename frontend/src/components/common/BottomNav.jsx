@@ -164,7 +164,7 @@ const BottomNav = () => {
               type="button"
               onClick={openQuickAdd}
               aria-label="مصروف جديد"
-              className="justify-self-center -mt-16 h-[62px] w-[62px] rounded-full grid place-items-center text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_10px_22px_rgba(18,162,110,0.35)]"
+              className="justify-self-center -mt-16 h-[62px] w-[62px] rounded-full grid place-items-center text-white bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_10px_22px_rgba(20,184,166,0.35)]"
             >
               <Icon name="plus" className="h-7 w-7" strokeWidth={2.4} />
             </button>

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { QuickAddProvider } from './contexts/QuickAddContext';
 import PrivateRoute from './components/common/PrivateRoute';
@@ -15,7 +15,7 @@ function App() {
   return (
     <AuthProvider>
       <QuickAddProvider>
-        <BrowserRouter>
+        <HashRouter>
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
@@ -63,7 +63,7 @@ function App() {
             <Route path="/demo" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </BrowserRouter>
+        </HashRouter>
       </QuickAddProvider>
     </AuthProvider>
   );
