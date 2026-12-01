@@ -258,7 +258,7 @@ const Funds = () => {
                     </div>
                   )}
 
-                  <section className="luxury-gradient rounded-[30px] p-5 md:p-6 text-white shadow-[0_18px_34px_rgba(18,162,110,0.30)]">
+                  <section className="luxury-gradient rounded-[30px] p-5 md:p-6 text-white shadow-[0_18px_34px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_36px_rgba(0,0,0,0.55)]">
                     <div className="flex items-center justify-between gap-2 mb-4">
                       <span className="text-[13px] bg-white/20 rounded-full px-3 py-1 truncate">
                         {fund.name} · {MONTH.format(new Date())}

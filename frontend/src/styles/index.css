@@ -19,7 +19,7 @@
   }
 
   .dark body {
-    @apply bg-night text-[#EEF0F6];
+    @apply bg-night text-[#F8FAFC];
   }
 
   h1,
@@ -38,25 +38,37 @@
     unicode-bidi: isolate;
   }
 
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .glass-panel {
-    @apply bg-white/80 dark:bg-night-card/70 backdrop-blur-xl border border-white/40 dark:border-white/5;
+    @apply bg-white/85 dark:bg-night-card/80 backdrop-blur-xl border border-slate-200/70 dark:border-white/10;
   }
 
   .premium-card {
-    @apply bg-white dark:bg-night-card rounded-card border border-[#E8EAF2] dark:border-night-line shadow-[0_6px_18px_rgba(20,24,60,0.05)];
+    @apply bg-white dark:bg-night-card rounded-card border border-[#E5E8EC] dark:border-night-line shadow-[0_6px_18px_rgba(15,23,42,0.04)];
   }
 
-  /* بطاقة الرصيد: تدرّج زمردي بدائرتين خفيفتين */
+  /* بطاقة الرصيد: كحلي قيادي نهاراً (04) وأسود كحلي مخملي ليلاً (D1) مع توهج فيروزي خفيف */
   .luxury-gradient {
-    background-color: #12a26e;
+    background-color: #1e293b;
     background-image:
-      radial-gradient(circle at 15% -10%, rgba(255, 255, 255, 0.14) 0 30%, transparent 30.5%),
-      radial-gradient(circle at 30% 120%, rgba(255, 255, 255, 0.08) 0 25%, transparent 25.5%),
-      linear-gradient(145deg, #12a26e 0%, #0b7a59 100%);
+      radial-gradient(circle at 15% -10%, rgba(20, 184, 166, 0.24) 0 34%, transparent 34.5%),
+      radial-gradient(circle at 85% 115%, rgba(245, 158, 11, 0.14) 0 28%, transparent 28.5%),
+      linear-gradient(145deg, #29384d 0%, #1e293b 60%, #141d2b 100%);
+    border: 1px solid rgba(20, 184, 166, 0.22);
   }
   .dark .luxury-gradient {
+    background-color: #121a2d;
     background-image:
-      radial-gradient(circle at 15% -10%, rgba(255, 255, 255, 0.08) 0 30%, transparent 30.5%),
-      linear-gradient(145deg, #0e8a5d 0%, #084a37 100%);
+      radial-gradient(circle at 15% -10%, rgba(45, 212, 191, 0.22) 0 34%, transparent 34.5%),
+      radial-gradient(circle at 85% 115%, rgba(251, 191, 36, 0.10) 0 26%, transparent 26.5%),
+      linear-gradient(145deg, #1b2845 0%, #121a2d 62%, #0c1322 100%);
+    border: 1px solid rgba(45, 212, 191, 0.28);
   }
 }
