@@ -18,7 +18,7 @@ const LINKS = [
 ];
 
 const rowClass = active =>
-  `flex items-center gap-3 px-3.5 min-h-[44px] rounded-2xl text-sm font-medium transition-colors ${
+  `flex items-center gap-3 px-3 min-h-[40px] rounded-xl text-sm font-medium transition-colors ${
     active
       ? 'bg-brand-50 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300 font-semibold'
       : 'text-stone-500 dark:text-stone-400 hover:bg-soft dark:hover:bg-white/5 hover:text-ink dark:hover:text-white'
@@ -121,27 +121,27 @@ const Sidebar = ({ funds: passedFunds, selectedFundId, onSelectFund } = {}) => {
       >
         <div className="flex flex-col h-full bg-white dark:bg-night-card md:rounded-[28px] border-l md:border border-stone-200/80 dark:border-night-line shadow-2xl md:shadow-[0_8px_30px_rgba(15,23,42,0.06)] overflow-hidden">
           {/* Desktop Brand Row */}
-          <div className="hidden md:flex items-center justify-between px-5 pt-5 pb-3">
+          <div className="hidden md:flex items-center justify-between px-4 pt-4 pb-2">
             <Link
               to="/dashboard"
               onClick={close}
-              className="flex items-center gap-2.5 text-xl font-bold text-ink dark:text-white"
+              className="flex items-center gap-2 text-lg font-bold text-ink dark:text-white"
             >
-              <BrandMark className="h-7 w-7" />
+              <BrandMark className="h-6 w-6" />
               {APP_NAME}
             </Link>
           </div>
 
           {/* Luxury Navy Profile & Total Liquidity Header */}
-          <div className="luxury-gradient mx-3 mt-3 md:mt-1 rounded-[22px] p-4 text-white shrink-0">
+          <div className="luxury-gradient mx-3 mt-3 md:mt-0.5 rounded-[20px] p-3.5 text-white shrink-0">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="h-10 w-10 shrink-0 rounded-2xl bg-white/15 border border-white/20 grid place-items-center font-bold text-base">
+                <span className="h-9 w-9 shrink-0 rounded-xl bg-white/15 border border-white/20 grid place-items-center font-bold text-sm">
                   {initial}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold truncate">{user?.name}</p>
-                  <span className="inline-block text-[10.5px] px-2 py-0.5 mt-0.5 rounded-full bg-brand-400/20 text-brand-300 font-medium">
+                  <p className="text-xs font-bold truncate">{user?.name}</p>
+                  <span className="inline-block text-[10px] px-2 py-0.5 mt-0.5 rounded-full bg-brand-400/20 text-brand-300 font-medium">
                     {user?.role === 'partner' ? 'شريك' : 'المالك الرئيسي'}
                   </span>
                 </div>
@@ -156,13 +156,13 @@ const Sidebar = ({ funds: passedFunds, selectedFundId, onSelectFund } = {}) => {
               </button>
             </div>
             {activeFunds.length > 0 && (
-              <div className="mt-3 pt-2.5 border-t border-white/10 flex items-baseline justify-between gap-2">
-                <span className="text-[11px] text-white/70">إجمالي العهد النشطة</span>
+              <div className="mt-2.5 pt-2 border-t border-white/10 flex items-baseline justify-between gap-2">
+                <span className="text-[10.5px] text-white/70">إجمالي العهد النشطة</span>
                 <Money
                   amount={totalLiquidity}
                   currency={currency}
-                  className="text-sm font-bold text-white"
-                  currencyClassName="text-[11px] text-white/75"
+                  className="text-xs font-bold text-white"
+                  currencyClassName="text-[10px] text-white/75"
                 />
               </div>
             )}
@@ -172,7 +172,7 @@ const Sidebar = ({ funds: passedFunds, selectedFundId, onSelectFund } = {}) => {
           <button
             type="button"
             onClick={() => openQuickAdd('expense')}
-            className="hidden md:flex mx-3 mt-3 min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-semibold text-sm shadow-md shadow-brand-500/20 transition"
+            className="hidden md:flex mx-3 mt-2.5 min-h-[42px] items-center justify-center gap-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-semibold text-xs shadow-md shadow-brand-500/20 transition"
           >
             <Icon name="plus" className="h-4 w-4" strokeWidth={2.5} />
             مصروف جديد

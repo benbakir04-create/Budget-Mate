@@ -96,15 +96,19 @@ export const DEMO_CATEGORIES = [
 ];
 
 const today = new Date();
+const monthStartMs = new Date(today.getFullYear(), today.getMonth(), 1, 9, 0).getTime();
 const d = daysAgo => new Date(today.getTime() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+// Ensures key demo entries always appear in the current month, even on the 1st or 2nd of the month.
+const dCurrentMonth = daysAgo =>
+  new Date(Math.max(monthStartMs, today.getTime() - daysAgo * 24 * 60 * 60 * 1000)).toISOString();
 
 export const DEMO_TRANSACTIONS = [
   {
     id: 'tx-1',
     amount: 12000,
     type: 'income',
-    description: 'راتب شهر مايو',
-    date: d(25),
+    description: 'الراتب الشهري',
+    date: dCurrentMonth(1),
     userId: 'demo-user',
     categoryId: 'cat-7',
     category: DEMO_CATEGORIES[6],
@@ -116,7 +120,7 @@ export const DEMO_TRANSACTIONS = [
     amount: 340,
     type: 'expense',
     description: 'بقالة الأسبوع - مارت',
-    date: d(2),
+    date: dCurrentMonth(0),
     userId: 'demo-user',
     categoryId: 'cat-1',
     category: DEMO_CATEGORIES[0],
@@ -127,8 +131,8 @@ export const DEMO_TRANSACTIONS = [
     id: 'tx-3',
     amount: 75,
     type: 'expense',
-    description: 'حفلة عيد ميلاد - مطعم البحر',
-    date: d(4),
+    description: 'غداء عائلي - مطعم البحر',
+    date: dCurrentMonth(1),
     userId: 'demo-partner',
     categoryId: 'cat-2',
     category: DEMO_CATEGORIES[1],
@@ -140,7 +144,7 @@ export const DEMO_TRANSACTIONS = [
     amount: 120,
     type: 'expense',
     description: 'بنزين السيارة',
-    date: d(5),
+    date: dCurrentMonth(1),
     userId: 'demo-user',
     categoryId: 'cat-3',
     category: DEMO_CATEGORIES[2],
@@ -152,7 +156,7 @@ export const DEMO_TRANSACTIONS = [
     amount: 230,
     type: 'expense',
     description: 'فاتورة الكهرباء والماء',
-    date: d(7),
+    date: dCurrentMonth(0),
     userId: 'demo-user',
     categoryId: 'cat-4',
     category: DEMO_CATEGORIES[3],

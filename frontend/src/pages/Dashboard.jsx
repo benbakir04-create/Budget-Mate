@@ -13,7 +13,6 @@ import { categoryService } from '../services/categoryService';
 import { amountSign, fundOutlook } from '../utils/money';
 import { smartInsight } from '../utils/insight';
 import useCountUp from '../hooks/useCountUp';
-import BalanceGauge from '../components/home/BalanceGauge';
 import { formatDate, formatDay } from '../utils/dates';
 
 const MONTH = new Intl.DateTimeFormat('ar-DZ-u-nu-latn', { month: 'long' });
@@ -26,9 +25,9 @@ const firstOfMonth = () => {
 };
 
 const outlookText = outlook => {
-  if (outlook.remainingPct === 0) return 'الصندوق فارغ. موّله لتكمل الشهر.';
-  if (outlook.coversMonth) return 'بهذا المعدّل يكفي حتى آخر الشهر';
-  return `بهذا المعدّل يكفي حتى ${formatDate(outlook.runsOutOn)}`;
+  if (outlook.remainingPct === 0) return 'الصندوق فارغ — موّله لتكمل الشهر';
+  if (outlook.coversMonth) return 'في المسار الآمن حتى آخر الشهر ✓';
+  return `يكفي حتى ${formatDate(outlook.runsOutOn)}`;
 };
 
 const amountTone = type => {
@@ -38,19 +37,19 @@ const amountTone = type => {
 };
 
 const INSIGHT_TONE = {
-  alert: 'bg-alert-50 text-alert-700 dark:bg-alert-500/15 dark:text-alert-300',
-  warn: 'bg-sun-100 text-sun-900 dark:bg-sun-500/15 dark:text-sun-200',
-  info: 'bg-brand-50 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200',
+  alert:
+    'bg-alert-50 text-alert-700 dark:bg-alert-500/15 dark:text-alert-300 border-alert-200/70 dark:border-alert-500/25',
+  warn: 'bg-sun-50 text-sun-800 dark:bg-sun-500/15 dark:text-sun-300 border-sun-200/70 dark:border-sun-500/25',
+  info: 'bg-brand-50 text-brand-800 dark:bg-brand-400/15 dark:text-brand-300 border-brand-200/70 dark:border-brand-400/25',
 };
-const INSIGHT_DOT = { alert: 'bg-alert-500', warn: 'bg-sun-400', info: 'bg-brand-500' };
+const INSIGHT_DOT = { alert: 'bg-alert-500', warn: 'bg-sun-500', info: 'bg-brand-500' };
 
-// The smart sentence under the balance: one reading of this month's numbers.
 const InsightCard = ({ insight }) => (
   <p
     role="status"
-    className={`flex items-start gap-3 rounded-[22px] px-4 py-3.5 text-sm leading-relaxed font-medium ${INSIGHT_TONE[insight.tone]}`}
+    className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed font-medium ${INSIGHT_TONE[insight.tone]}`}
   >
-    <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${INSIGHT_DOT[insight.tone]}`} />
+    <span className={`h-2 w-2 shrink-0 rounded-full ${INSIGHT_DOT[insight.tone]}`} />
     {insight.text}
   </p>
 );
@@ -109,13 +108,12 @@ const Dashboard = () => {
         return fund ? fund.id : 'all';
       });
       setData({
-        recent: (recent.transactions || []).slice(0, 5),
+        recent: (recent.transactions || []).slice(0, 4),
         allRecent: recent.transactions || [],
         month,
         budgets,
         funds,
         fund,
-        fundSpent: fund ? fundSpentById[fund.id] || 0 : 0,
         fundSpentById,
         categories,
       });
@@ -137,7 +135,6 @@ const Dashboard = () => {
       ? null
       : data.funds.find(f => f.id === selectedFundId) || data.fund
     : null;
-  // The big number counts up to the active fund's balance, or the month's when viewing overall.
   const shownBalance = useCountUp(
     data ? (activeFund ? activeFund.balance : data.month.balance) : 0
   );
@@ -146,7 +143,7 @@ const Dashboard = () => {
     return (
       <div className="min-h-screen flex">
         <Sidebar />
-        <main className="flex-1 md:mr-64 p-4 md:p-8 pt-20 md:pt-8 max-w-6xl">
+        <main className="flex-1 md:mr-64 p-4 md:p-6 pt-20 md:pt-6 w-full max-w-7xl mx-auto">
           {error ? (
             <div className="premium-card p-6 text-center">
               <p className="text-ink dark:text-white font-medium mb-3">تعذّر تحميل الرئيسية.</p>
@@ -160,9 +157,13 @@ const Dashboard = () => {
             </div>
           ) : (
             <div className="space-y-4 animate-pulse" aria-label="جارٍ التحميل">
-              <div className="h-12 w-48 rounded-2xl bg-soft dark:bg-white/5" />
-              <div className="h-48 rounded-[30px] bg-soft dark:bg-white/5" />
-              <div className="h-20 rounded-[24px] bg-soft dark:bg-white/5" />
+              <div className="h-10 w-48 rounded-2xl bg-soft dark:bg-white/5" />
+              <div className="h-40 rounded-[26px] bg-soft dark:bg-white/5" />
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="h-52 rounded-[24px] bg-soft dark:bg-white/5" />
+                <div className="h-52 rounded-[24px] bg-soft dark:bg-white/5" />
+                <div className="h-52 rounded-[24px] bg-soft dark:bg-white/5" />
+              </div>
             </div>
           )}
         </main>
@@ -177,7 +178,7 @@ const Dashboard = () => {
   const quickExpenseCategories = categories.filter(c => c.type === 'expense').slice(0, 6);
   const outlook = fund ? fundOutlook({ balance: fund.balance, spent: fundSpent }) : null;
 
-  // Option B Visual Pulse #1: Top 3 categories for the compact SVG Donut card
+  // Compact SVG Donut data (top 3 expense categories)
   const donutTotal = (month.expenseByCategory || []).reduce(
     (sum, x) => sum + Number(x.total || 0),
     0
@@ -194,7 +195,7 @@ const Dashboard = () => {
     };
   });
 
-  // Option B Visual Pulse #2: Last 5 days spending bars
+  // Last 5 days spending bars
   const last5Days = Array.from({ length: 5 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (4 - i));
@@ -216,404 +217,411 @@ const Dashboard = () => {
     currency,
   });
 
+  const signalPill =
+    outlook && outlook.remainingPct <= 15
+      ? { text: 'رصيد منخفض', cls: 'bg-alert-500/20 text-alert-300', dot: 'bg-alert-400' }
+      : outlook && outlook.remainingPct <= 35
+        ? { text: 'اقترب من الحد', cls: 'bg-sun-500/20 text-sun-300', dot: 'bg-sun-400' }
+        : { text: 'في المسار الآمن', cls: 'bg-brand-400/20 text-brand-300', dot: 'bg-brand-400' };
+
   return (
     <div className="min-h-screen flex">
       <Sidebar funds={funds} selectedFundId={selectedFundId} onSelectFund={setSelectedFundId} />
-      <main className="flex-1 md:mr-64 p-4 md:p-8 pt-20 md:pt-8 w-full max-w-6xl">
-        <header className="hidden md:flex items-center gap-3 mb-5">
-          <span className="grid h-11 w-11 rounded-full place-items-center bg-sun-300 text-sun-900 font-semibold text-lg">
-            {user?.name?.trim().charAt(0) || '؟'}
-          </span>
-          <div>
-            <p className="text-sm text-stone-500 dark:text-stone-400">{greeting()}</p>
-            <h1 className="text-xl font-semibold text-ink dark:text-white">{firstName}</h1>
+      <main className="flex-1 md:mr-64 p-4 md:p-6 pt-20 md:pt-5 w-full max-w-7xl mx-auto space-y-4">
+        {/* Compact Desktop Top Bar (Zero Scroll Waste) */}
+        <header className="hidden md:flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 rounded-2xl place-items-center bg-ink dark:bg-brand-400/15 text-white dark:text-brand-300 font-bold text-base">
+              {user?.name?.trim().charAt(0) || '؟'}
+            </span>
+            <div>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                {greeting()} · {MONTH.format(new Date())}
+              </p>
+              <h1 className="text-lg font-bold text-ink dark:text-white">{firstName}</h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {!isPartner && (
+              <Link
+                to="/funds?do=deposit"
+                className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line hover:border-brand-400 text-xs font-semibold text-ink dark:text-white transition"
+              >
+                <Icon name="down" className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                تمويل الصندوق
+              </Link>
+            )}
+            <Link
+              to="/funds?tab=orders&do=order"
+              className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line hover:border-brand-400 text-xs font-semibold text-ink dark:text-white transition"
+            >
+              <Icon name="bag" className="h-4 w-4 text-sun-500" />
+              رفع طلبية
+            </Link>
           </div>
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] items-start">
-          <div className="space-y-5">
-            {/* Balance hero */}
-            <section className="luxury-gradient rounded-[30px] p-5 md:p-6 text-white shadow-[0_18px_34px_rgba(15,23,42,0.22)] dark:shadow-[0_18px_36px_rgba(0,0,0,0.55)]">
-              {fund ? (
-                <>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="text-[13px] bg-white/20 rounded-full px-3 py-1">
-                      {fund.name} · {MONTH.format(new Date())}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {funds.length > 1 && (
-                        <Link
-                          to="/funds"
-                          className="text-[13px] text-white/90 underline-offset-4 hover:underline"
-                        >
-                          كل الصناديق
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={toggleHideBalance}
-                        aria-label={hideBalance ? 'إظهار الرصيد' : 'إخفاء الرصيد'}
-                        aria-pressed={hideBalance}
-                        className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 grid place-items-center transition-colors"
-                      >
-                        <Icon name={hideBalance ? 'eyeOff' : 'eye'} className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                  <BalanceGauge
-                    pct={outlook.remainingPct}
-                    label={`بقي ${outlook.remainingPct}% من مال الصندوق هذا الشهر`}
+        {/* ROW 1: Compact Horizontal Hero + 3 KPI Strip & Insight (Fits cleanly above the fold!) */}
+        <div className="grid gap-4 lg:grid-cols-12 items-stretch">
+          {/* Compact Hero Card */}
+          <section className="lg:col-span-7 luxury-gradient rounded-[26px] p-5 text-white shadow-[0_14px_30px_rgba(15,23,42,0.18)] dark:shadow-[0_16px_32px_rgba(0,0,0,0.5)] flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs bg-white/15 rounded-full px-3 py-1 font-medium">
+                  {fund ? fund.name : 'الميزانية العامة'} · {MONTH.format(new Date())}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full ${signalPill.cls}`}
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${signalPill.dot}`} />
+                  {signalPill.text}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleHideBalance}
+                aria-label={hideBalance ? 'إظهار الرصيد' : 'إخفاء الرصيد'}
+                aria-pressed={hideBalance}
+                className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 grid place-items-center transition-colors shrink-0"
+              >
+                <Icon name={hideBalance ? 'eyeOff' : 'eye'} className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs text-white/75">
+                  {fund ? 'الباقي المتاح الآن' : 'الباقي هذا الشهر'}
+                </p>
+                {hideBalance ? (
+                  <span
+                    className="block text-4xl font-bold tracking-widest select-none mt-0.5"
+                    aria-label="الرصيد مخفي"
+                  >
+                    ••••••
+                  </span>
+                ) : (
+                  <Money
+                    amount={Math.abs(shownBalance)}
+                    currency={currency}
+                    sign={!fund && month.balance < 0 ? '-' : ''}
+                    className="block text-4xl leading-tight font-bold tracking-tight mt-0.5"
+                    currencyClassName="text-white/80 text-lg"
                   />
-                  <div className="text-center -mt-1">
-                    <p className="text-sm text-white/85">متاح الآن</p>
+                )}
+              </div>
+              {fund && outlook && (
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] text-white/90">
+                  <Icon name="clock" className="h-3.5 w-3.5 text-brand-300" />
+                  {outlookText(outlook)}
+                </p>
+              )}
+            </div>
+
+            {fund && outlook && (
+              <div className="mt-4">
+                <div className="h-2 rounded-full bg-white/15 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-brand-400 transition-all duration-500"
+                    style={{ width: `${outlook.remainingPct}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-white/75 mt-1.5">
+                  <span>
+                    بقي{' '}
+                    <span className="num font-semibold text-white">{outlook.remainingPct}%</span>
+                  </span>
+                  <span>
+                    المصروف:{' '}
                     {hideBalance ? (
-                      <span
-                        className="block text-[40px] leading-tight font-bold tracking-widest select-none"
-                        aria-label="الرصيد مخفي"
-                      >
-                        ••••••
-                      </span>
+                      '••••'
                     ) : (
                       <Money
-                        amount={shownBalance}
+                        amount={fundSpent}
                         currency={currency}
-                        className="block text-[40px] leading-tight font-bold tracking-tight"
-                        currencyClassName="text-white/85"
+                        className="font-semibold text-white"
                       />
                     )}
-                    <p className="mt-1 text-xs text-white/85">
-                      بقي <span className="num">{outlook.remainingPct}%</span> من{' '}
-                      {hideBalance ? (
-                        <span>••••</span>
-                      ) : (
-                        <Money amount={outlook.total} currency={currency} />
-                      )}{' '}
-                      هذا الشهر
-                    </p>
-                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs">
-                      <Icon name="clock" className="h-3.5 w-3.5" />
-                      {outlookText(outlook)}
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] bg-white/20 rounded-full px-3 py-1">
-                      {MONTH.format(new Date())}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={toggleHideBalance}
-                      aria-label={hideBalance ? 'إظهار الرصيد' : 'إخفاء الرصيد'}
-                      aria-pressed={hideBalance}
-                      className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 grid place-items-center transition-colors"
-                    >
-                      <Icon name={hideBalance ? 'eyeOff' : 'eye'} className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <p className="text-sm text-white/85 mt-4">الباقي هذا الشهر</p>
-                  {hideBalance ? (
-                    <span
-                      className="block text-[42px] leading-tight font-bold tracking-widest select-none"
-                      aria-label="الرصيد مخفي"
-                    >
-                      ••••••
-                    </span>
-                  ) : (
-                    <Money
-                      amount={Math.abs(shownBalance)}
-                      currency={currency}
-                      sign={month.balance < 0 ? '-' : ''}
-                      className="block text-[42px] leading-tight font-bold tracking-tight"
-                      currencyClassName="text-white/85"
-                    />
-                  )}
-                  <p className="mt-3 text-xs text-white/90">
-                    دخل {hideBalance ? '••••' : <Money amount={month.income} currency={currency} />}{' '}
-                    · صُرف{' '}
-                    {hideBalance ? '••••' : <Money amount={month.expense} currency={currency} />}
-                  </p>
-                </>
-              )}
-            </section>
+                  </span>
+                </div>
+              </div>
+            )}
+          </section>
 
-            {/* 3-stat monthly summary strip */}
-            <section aria-label="ملخص الشهر" className="grid grid-cols-3 gap-2.5">
-              <div className="premium-card px-3 py-3 text-center">
-                <p className="text-[11.5px] text-stone-500 dark:text-stone-400">الدخل</p>
+          {/* Right/Left Companion: 3-Stat Monthly KPIs + Insight */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+            <section aria-label="ملخص الشهر" className="grid grid-cols-3 gap-2.5 flex-1">
+              <div className="premium-card p-3.5 flex flex-col justify-center text-center">
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">الدخل</p>
                 {hideBalance ? (
-                  <p className="mt-0.5 text-sm font-bold text-mint-600 dark:text-mint-400">••••</p>
+                  <p className="mt-1 text-base font-bold text-mint-600 dark:text-mint-400">••••</p>
                 ) : (
                   <Money
                     amount={month.income}
                     currency={currency}
-                    className="block mt-0.5 text-sm font-bold text-mint-600 dark:text-mint-400"
+                    className="block mt-1 text-base font-bold text-mint-600 dark:text-mint-400"
                     currencyClassName="text-[11px] font-medium opacity-75"
                   />
                 )}
               </div>
-              <div className="premium-card px-3 py-3 text-center">
-                <p className="text-[11.5px] text-stone-500 dark:text-stone-400">المصروف</p>
+              <div className="premium-card p-3.5 flex flex-col justify-center text-center">
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">المصروف</p>
                 {hideBalance ? (
-                  <p className="mt-0.5 text-sm font-bold text-alert-500">••••</p>
+                  <p className="mt-1 text-base font-bold text-alert-500">••••</p>
                 ) : (
                   <Money
                     amount={month.expense}
                     currency={currency}
-                    className="block mt-0.5 text-sm font-bold text-alert-500"
+                    className="block mt-1 text-base font-bold text-alert-500"
                     currencyClassName="text-[11px] font-medium opacity-75"
                   />
                 )}
               </div>
-              <div className="premium-card px-3 py-3 text-center">
-                <p className="text-[11.5px] text-stone-500 dark:text-stone-400">الصافي</p>
+              <div className="premium-card p-3.5 flex flex-col justify-center text-center">
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">الصافي</p>
                 {hideBalance ? (
-                  <p className="mt-0.5 text-sm font-bold text-ink dark:text-white">••••</p>
+                  <p className="mt-1 text-base font-bold text-ink dark:text-white">••••</p>
                 ) : (
                   <Money
                     amount={Math.abs(month.balance)}
                     currency={currency}
                     sign={month.balance < 0 ? '-' : ''}
-                    className="block mt-0.5 text-sm font-bold text-ink dark:text-white"
+                    className="block mt-1 text-base font-bold text-ink dark:text-white"
                     currencyClassName="text-[11px] font-medium opacity-75"
                   />
                 )}
               </div>
             </section>
 
-            {/* Option B Visual Pulse Row: Live Spending Donut + Last 5 Days Bars */}
-            <section aria-label="لمحة الصرف" className="grid grid-cols-2 gap-3">
-              <Link
-                to="/budget"
-                className="premium-card p-3.5 border-sun-200/80 dark:border-sun-500/25 hover:border-brand-400 transition-colors"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-ink dark:text-white">توزيع الصرف</span>
-                  <span className="text-[10.5px] text-stone-400">المجالات</span>
-                </div>
-                {donutSlices.length > 0 ? (
-                  <div className="flex items-center gap-2.5">
-                    <svg
-                      viewBox="0 0 36 36"
-                      className="h-12 w-12 shrink-0 -rotate-90"
-                      aria-hidden="true"
-                    >
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="currentColor"
-                        className="text-soft dark:text-night-line"
-                        strokeWidth="4"
-                      />
-                      {
-                        donutSlices.reduce(
-                          (acc, s) => {
-                            const offset = acc.used;
-                            acc.used += s.pct;
-                            acc.els.push(
-                              <circle
-                                key={s.id}
-                                cx="18"
-                                cy="18"
-                                r="14"
-                                fill="none"
-                                stroke={s.color}
-                                strokeWidth="4"
-                                strokeDasharray={`${Math.max(s.pct - 2, 2)} 100`}
-                                strokeDashoffset={-offset}
-                                strokeLinecap="round"
-                              />
-                            );
-                            return acc;
-                          },
-                          { used: 0, els: [] }
-                        ).els
-                      }
-                    </svg>
-                    <div className="min-w-0 space-y-1 text-[10.5px] text-stone-600 dark:text-stone-300">
-                      {donutSlices.map(s => (
-                        <p key={s.id} className="flex items-center gap-1.5 truncate">
-                          <span
-                            className="h-2 w-2 rounded-full shrink-0"
-                            style={{ backgroundColor: s.color }}
-                          />
-                          <span className="truncate">{s.name}</span>
-                          <span className="num font-semibold text-ink dark:text-white">
-                            {s.pct}%
-                          </span>
-                        </p>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-[11px] text-stone-400 py-3">لا مصاريف موزّعة بعد.</p>
-                )}
-              </Link>
+            {insight ? (
+              <InsightCard insight={insight} />
+            ) : (
+              <div className="premium-card px-4 py-3 text-xs text-stone-500 dark:text-stone-400 flex items-center justify-between">
+                <span>كل ميزانياتك تحت السيطرة هذا الشهر</span>
+                <span className="h-2 w-2 rounded-full bg-brand-500" />
+              </div>
+            )}
+          </div>
+        </div>
 
+        {/* Mobile-Only Quick Action Row (No duplication with Desktop Sidebar!) */}
+        <div className="md:hidden grid grid-cols-[1.45fr_1fr] gap-2.5">
+          <button
+            type="button"
+            onClick={() => openQuickAdd('expense')}
+            className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-bold text-sm shadow-md shadow-brand-500/20 active:scale-[0.99] transition"
+          >
+            <Icon name="plus" className="h-4 w-4" strokeWidth={2.6} />
+            تسجيل مصروف سريع
+          </button>
+          <Link
+            to={isPartner ? '/funds?tab=orders&do=order' : '/funds?do=deposit'}
+            className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line text-ink dark:text-white font-semibold text-xs transition"
+          >
+            <Icon
+              name={isPartner ? 'bag' : 'down'}
+              className="h-4 w-4 text-brand-600 dark:text-brand-400"
+            />
+            {isPartner ? 'رفع طلبية' : 'تمويل الصندوق'}
+          </Link>
+        </div>
+
+        {/* ROW 2: Balanced 3-Column Bento Grid (Analytics Pulse + Desktop Quick Entry + Recent Activity) */}
+        <div className="grid gap-4 lg:grid-cols-12 items-stretch">
+          {/* Col 1: Visual Pulse (Donut + 5-day Bars) */}
+          <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <Link
+              to="/budget"
+              className="premium-card p-4 border-sun-200/80 dark:border-sun-500/25 hover:border-brand-400 transition-colors flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-ink dark:text-white">توزيع الصرف</span>
+                <span className="text-[10.5px] text-brand-600 dark:text-brand-400 font-medium">
+                  المجالات ←
+                </span>
+              </div>
+              {donutSlices.length > 0 ? (
+                <div className="flex items-center gap-3">
+                  <svg
+                    viewBox="0 0 36 36"
+                    className="h-14 w-14 shrink-0 -rotate-90"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="14"
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-soft dark:text-night-line"
+                      strokeWidth="4"
+                    />
+                    {
+                      donutSlices.reduce(
+                        (acc, s) => {
+                          const offset = acc.used;
+                          acc.used += s.pct;
+                          acc.els.push(
+                            <circle
+                              key={s.id}
+                              cx="18"
+                              cy="18"
+                              r="14"
+                              fill="none"
+                              stroke={s.color}
+                              strokeWidth="4"
+                              strokeDasharray={`${Math.max(s.pct - 2, 2)} 100`}
+                              strokeDashoffset={-offset}
+                              strokeLinecap="round"
+                            />
+                          );
+                          return acc;
+                        },
+                        { used: 0, els: [] }
+                      ).els
+                    }
+                  </svg>
+                  <div className="min-w-0 space-y-1 text-[11px] text-stone-600 dark:text-stone-300">
+                    {donutSlices.map(s => (
+                      <p key={s.id} className="flex items-center gap-1.5 truncate">
+                        <span
+                          className="h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: s.color }}
+                        />
+                        <span className="truncate">{s.name}</span>
+                        <span className="num font-semibold text-ink dark:text-white">{s.pct}%</span>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-stone-400 py-3">لا مصاريف موزّعة هذا الشهر بعد.</p>
+              )}
+            </Link>
+
+            <Link
+              to="/transactions"
+              className="premium-card p-4 border-alert-200/80 dark:border-alert-500/25 hover:border-brand-400 transition-colors flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-ink dark:text-white">صرف آخر 5 أيام</span>
+                <span className="text-[10.5px] text-brand-600 dark:text-brand-400 font-medium">
+                  التفاصيل ←
+                </span>
+              </div>
+              <div className="h-14 flex items-end justify-between gap-2 pt-3" aria-hidden="true">
+                {last5Days.map((d, i) => {
+                  const h =
+                    d.total > 0 ? Math.max(18, Math.round((d.total / maxDaySpend) * 100)) : 12;
+                  const tone =
+                    d.total === 0
+                      ? 'bg-soft dark:bg-white/10'
+                      : i === last5Days.length - 1
+                        ? 'bg-brand-500'
+                        : h > 75
+                          ? 'bg-alert-400'
+                          : h > 45
+                            ? 'bg-sun-500'
+                            : 'bg-brand-500/55';
+                  return (
+                    <div
+                      key={d.key}
+                      className={`flex-1 rounded-t-lg transition-all ${tone}`}
+                      style={{ height: `${h}%` }}
+                    />
+                  );
+                })}
+              </div>
+            </Link>
+          </div>
+
+          {/* Col 2: Desktop Quick-Entry Grid (Compact 3x2) */}
+          {quickExpenseCategories.length > 0 && (
+            <section
+              aria-labelledby="h-desktop-quick"
+              className="hidden lg:flex lg:col-span-4 premium-card p-4 flex-col justify-between"
+            >
+              <div className="mb-3">
+                <h2 id="h-desktop-quick" className="text-sm font-bold text-ink dark:text-white">
+                  إدخال سريع حسب القسم
+                </h2>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                  نقرة واحدة لفتح الإدخال مباشرة على القسم
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 flex-1">
+                {quickExpenseCategories.map(category => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => openQuickAdd({ kind: 'expense', categoryId: category.id })}
+                    className="relative group flex flex-col items-center justify-center gap-1 rounded-2xl p-2.5 bg-canvas dark:bg-white/[0.04] hover:bg-brand-50 dark:hover:bg-brand-400/15 border border-transparent hover:border-brand-300 dark:hover:border-brand-400/40 transition-all"
+                  >
+                    {category.isPrivate && (
+                      <span
+                        title="قسم خاص بالمالك"
+                        className="absolute top-1.5 left-1.5 text-stone-400"
+                      >
+                        <Icon name="lock" className="h-3 w-3" strokeWidth={2.4} />
+                      </span>
+                    )}
+                    <CategoryIcon category={category} className="h-9 w-9 text-base" />
+                    <span className="text-[11px] font-medium text-ink dark:text-white truncate max-w-full">
+                      {category.nameAr || category.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Col 3: Recent Transactions (Top 4 clean rows) */}
+          <section
+            aria-labelledby="h-recent"
+            className="lg:col-span-4 premium-card p-4 flex flex-col justify-between"
+          >
+            <div className="flex items-baseline justify-between mb-2">
+              <h2 id="h-recent" className="text-sm font-bold text-ink dark:text-white">
+                آخر العمليات
+              </h2>
               <Link
                 to="/transactions"
-                className="premium-card p-3.5 border-alert-200/80 dark:border-alert-500/25 hover:border-brand-400 transition-colors flex flex-col justify-between"
+                className="text-xs text-brand-600 dark:text-brand-400 font-semibold"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-ink dark:text-white">صرف 5 أيام</span>
-                  <span className="text-[10.5px] text-brand-600 dark:text-brand-400 font-medium">
-                    التفاصيل
-                  </span>
-                </div>
-                <div
-                  className="h-12 flex items-end justify-between gap-1.5 pt-2"
-                  aria-hidden="true"
-                >
-                  {last5Days.map((d, i) => {
-                    const h =
-                      d.total > 0 ? Math.max(18, Math.round((d.total / maxDaySpend) * 100)) : 12;
-                    const tone =
-                      d.total === 0
-                        ? 'bg-soft dark:bg-white/10'
-                        : i === last5Days.length - 1
-                          ? 'bg-brand-500'
-                          : h > 75
-                            ? 'bg-alert-400'
-                            : h > 45
-                              ? 'bg-sun-500'
-                              : 'bg-brand-500/55';
-                    return (
-                      <div
-                        key={d.key}
-                        className={`flex-1 rounded-t-md transition-all ${tone}`}
-                        style={{ height: `${h}%` }}
-                      />
-                    );
-                  })}
-                </div>
-              </Link>
-            </section>
-
-            {insight && <InsightCard insight={insight} />}
-
-            {/* Clean Primary Action Row (04 + D1 unified) */}
-            <div className="grid grid-cols-[1.45fr_1fr] gap-2.5">
-              <button
-                type="button"
-                onClick={() => openQuickAdd('expense')}
-                className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white dark:bg-brand-400 dark:text-night font-bold text-sm shadow-md shadow-brand-500/20 active:scale-[0.99] transition"
-              >
-                <Icon name="plus" className="h-4 w-4" strokeWidth={2.6} />
-                تسجيل مصروف سريع
-              </button>
-              <Link
-                to={isPartner ? '/funds?tab=orders&do=order' : '/funds?do=deposit'}
-                className="flex items-center justify-center gap-2 min-h-[48px] rounded-2xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line text-ink dark:text-white hover:border-brand-400 font-semibold text-xs transition"
-              >
-                <Icon
-                  name={isPartner ? 'bag' : 'down'}
-                  className="h-4 w-4 text-brand-600 dark:text-brand-400"
-                />
-                {isPartner ? 'رفع طلبية' : 'تمويل الصندوق'}
+                عرض الكل ←
               </Link>
             </div>
-          </div>
-
-          {/* Desktop quick-entry grid + Recent transactions */}
-          <div className="space-y-6">
-            {quickExpenseCategories.length > 0 && (
-              <section
-                aria-labelledby="h-desktop-quick"
-                className="hidden lg:block premium-card p-5"
-              >
-                <div className="flex items-baseline justify-between mb-3">
-                  <div>
-                    <h2
-                      id="h-desktop-quick"
-                      className="text-base font-semibold text-ink dark:text-white"
-                    >
-                      إدخال سريع حسب القسم
-                    </h2>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
-                      اضغط على أي قسم لتسجيل مصروفه مباشرة
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-2.5">
-                  {quickExpenseCategories.map(category => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => openQuickAdd({ kind: 'expense', categoryId: category.id })}
-                      className="relative group flex flex-col items-center gap-1.5 rounded-2xl p-3 bg-canvas dark:bg-white/5 hover:bg-brand-50 dark:hover:bg-brand-500/15 border border-transparent hover:border-brand-300 dark:hover:border-brand-500/40 transition-all"
-                    >
-                      {category.isPrivate && (
-                        <span
-                          title="قسم خاص بالمالك"
-                          className="absolute top-2 left-2 text-stone-400"
-                        >
-                          <Icon name="lock" className="h-3 w-3" strokeWidth={2.4} />
-                        </span>
-                      )}
-                      <CategoryIcon category={category} className="h-10 w-10 text-lg" />
-                      <span className="text-xs font-medium text-ink dark:text-white truncate max-w-full">
-                        {category.nameAr || category.name}
-                      </span>
-                      <span className="h-6 w-6 rounded-full bg-brand-500 text-white grid place-items-center group-hover:scale-110 transition-transform">
-                        <Icon name="plus" className="h-3.5 w-3.5" strokeWidth={2.6} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section aria-labelledby="h-recent" className="lg:pt-0">
-              <div className="flex items-baseline justify-between mb-3">
-                <h2 id="h-recent" className="text-base font-semibold text-ink dark:text-white">
-                  آخر العمليات
-                </h2>
-                <Link
-                  to="/transactions"
-                  className="text-sm text-brand-600 dark:text-brand-300 font-medium"
-                >
-                  عرض الكل
-                </Link>
-              </div>
-              <div className="premium-card divide-y divide-stone-100 dark:divide-white/5">
-                {recent.length > 0 ? (
-                  recent.map(tx => (
-                    <div key={tx.id} className="flex items-center gap-3 px-4 py-3">
-                      <CategoryIcon category={tx.category} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-ink dark:text-white truncate">
-                          {tx.description || tx.category?.nameAr || tx.category?.name}
-                        </p>
-                        <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
-                          {[
-                            tx.user?.name?.trim().split(/\s+/)[0],
-                            formatDay(tx.date),
-                            tx.fund?.name,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      </div>
-                      <Money
-                        amount={tx.amount}
-                        currency={tx.currency || currency}
-                        sign={amountSign(tx.type)}
-                        className={`text-[15px] font-semibold ${amountTone(tx.type)}`}
-                        currencyClassName="text-stone-400"
-                      />
+            <div className="divide-y divide-stone-100 dark:divide-night-line flex-1 flex flex-col justify-center">
+              {recent.length > 0 ? (
+                recent.map(tx => (
+                  <div key={tx.id} className="flex items-center gap-2.5 py-2.5">
+                    <CategoryIcon category={tx.category} className="h-9 w-9 text-base" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-ink dark:text-white truncate">
+                        {tx.description || tx.category?.nameAr || tx.category?.name}
+                      </p>
+                      <p className="text-[10.5px] text-stone-500 dark:text-stone-400 truncate">
+                        {[tx.user?.name?.trim().split(/\s+/)[0], formatDay(tx.date)]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
                     </div>
-                  ))
-                ) : (
-                  <p className="p-6 text-center text-stone-500 dark:text-stone-400">
-                    لا عمليات بعد.
-                  </p>
-                )}
-              </div>
-            </section>
-          </div>
+                    <Money
+                      amount={tx.amount}
+                      currency={tx.currency || currency}
+                      sign={amountSign(tx.type)}
+                      className={`text-xs font-bold shrink-0 ${amountTone(tx.type)}`}
+                      currencyClassName="text-[10px] text-stone-400"
+                    />
+                  </div>
+                ))
+              ) : (
+                <p className="py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+                  لا عمليات بعد.
+                </p>
+              )}
+            </div>
+          </section>
         </div>
       </main>
     </div>
