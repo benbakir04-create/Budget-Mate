@@ -1,8 +1,33 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { QuickAddProvider } from './contexts/QuickAddContext';
 import PrivateRoute from './components/common/PrivateRoute';
+
+const OfflineBanner = () => {
+  const [offline, setOffline] = useState(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
+  useEffect(() => {
+    const goOffline = () => setOffline(true);
+    const goOnline = () => setOffline(false);
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    return () => {
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+    };
+  }, []);
+  if (!offline) return null;
+  return (
+    <div
+      role="status"
+      className="fixed top-0 inset-x-0 z-[70] bg-sun-500 text-ink text-xs font-semibold text-center py-1.5 px-4 shadow-sm"
+    >
+      لا يوجد اتصال بالإنترنت — تحقق من الشبكة قبل حفظ العمليات على السحابة
+    </div>
+  );
+};
 
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
@@ -26,6 +51,7 @@ function App() {
   return (
     <AuthProvider>
       <QuickAddProvider>
+        <OfflineBanner />
         <HashRouter>
           <Suspense fallback={<PageFallback />}>
             <Routes>

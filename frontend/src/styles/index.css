@@ -5,10 +5,36 @@
 /* الخط يُحمَّل مرة واحدة من index.html: Readex Pro للعناوين والنص والأرقام. */
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
     @apply bg-canvas text-ink font-sans transition-colors duration-500 ease-in-out;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* منع تشوّه ألوان الحقول المملوءة تلقائياً من المتصفح في الوضعين النهاري والليلي */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #1e293b;
+    -webkit-box-shadow: 0 0 0 1000px #eef1f4 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc;
+    -webkit-box-shadow: 0 0 0 1000px #1a243b inset;
+    transition: background-color 5000s ease-in-out 0s;
   }
 
   /* مكان للشريط السفلي على الجوال حتى لا يغطي آخر سطر في الصفحة */
@@ -27,6 +53,7 @@
   h3,
   h4 {
     @apply font-display;
+    line-height: 1.35;
   }
 }
 

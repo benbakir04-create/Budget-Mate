@@ -26,7 +26,7 @@ const Sheet = ({ open, onClose, title, onSubmit, children }) => {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative w-full md:max-w-lg bg-white dark:bg-night-card rounded-t-[30px] md:rounded-[30px] px-5 pt-3 pb-6 shadow-2xl max-h-[92vh] overflow-y-auto"
+        className="relative w-full md:max-w-lg bg-white dark:bg-night-card rounded-t-[30px] md:rounded-[30px] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl max-h-[92vh] overflow-y-auto no-scrollbar"
       >
         <span className="block md:hidden mx-auto mb-3 h-1.5 w-11 rounded-full bg-stone-200 dark:bg-white/10" />
         <div className="flex items-center justify-between mb-4">
