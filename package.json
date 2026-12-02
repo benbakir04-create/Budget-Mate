@@ -12,7 +12,7 @@
     "dev:full": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "cd backend && npm run dev",
     "dev:frontend": "cd frontend && npm run dev",
-    "dev:demo": "cd frontend && VITE_DEMO_MODE=true npm run dev",
+    "dev:demo": "node scripts/dev-demo.mjs",
     "build": "npm run build:frontend",
     "build:frontend": "cd frontend && npm run build",
     "build:backend": "cd backend && npm run build",

@@ -1,0 +1,41 @@
+name: Supabase Keepalive & Encrypted Daily Backup
+
+on:
+  schedule:
+    # Runs daily at 03:00 UTC (04:00 Algeria time)
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.BACKUP_DATABASE_URL != '' && secrets.AGE_PUBLIC_KEY != '' }}
+
+    steps:
+      - name: Install PostgreSQL client and age
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client age
+
+      - name: Keepalive ping & encrypted pg_dump
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          DATE=$(date -u +%Y-%m-%d)
+          psql "$DATABASE_URL" -c "SELECT 1;" > /dev/null
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges --format=plain \
+            | gzip -9 \
+            | age -r "$AGE_PUBLIC_KEY" -o "wazen-backup-${DATE}.sql.gz.age"
+          ls -lh "wazen-backup-${DATE}.sql.gz.age"
+
+      - name: Upload encrypted backup artifact (30 days retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: wazen-db-backup-${{ github.run_id }}
+          path: wazen-backup-*.sql.gz.age
+          retention-days: 30
