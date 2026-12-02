@@ -58,15 +58,15 @@ export const fundOutlook = ({ balance, spent, now = new Date() }) => {
   return { total, remainingPct, coversMonth: false, runsOutOn };
 };
 
-// Where a budget stands: what is left of it and its state. ok under 75%, near from 75%,
-// over at 100% or more, the same thresholds as the badges on the home screen.
-export const budgetStatus = budget => {
+// Where a budget stands: what is left of it and its state. ok under nearAt (default 75%,
+// or the user's configured alertThreshold such as 90%), near from nearAt, over at 100%+.
+export const budgetStatus = (budget, nearAt = 75) => {
   const limit = Math.max(Number(budget?.amount) || 0, 0);
   const spent = Math.max(Number(budget?.spent) || 0, 0);
   const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
   let state = 'ok';
   if (limit > 0 && pct >= 100) state = 'over';
-  else if (pct >= 75) state = 'near';
+  else if (pct >= nearAt) state = 'near';
   return { limit, spent, left: limit - spent, pct, state };
 };
 

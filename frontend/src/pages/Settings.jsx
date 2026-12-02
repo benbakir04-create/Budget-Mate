@@ -14,6 +14,7 @@ import {
   manageableCategories,
 } from '../utils/categories';
 import { readTheme, saveTheme, watchTheme } from '../utils/theme';
+import FinancialPlanPanel from '../components/settings/FinancialPlanPanel';
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'فاتح', icon: 'sun' },
@@ -209,6 +210,14 @@ const Settings = () => {
             })}
           </div>
         </section>
+
+        {/* Flexible Financial Plan (100% Rule, Alert Threshold, Sections & Field Mapping) */}
+        <FinancialPlanPanel
+          categories={categories}
+          currency={currency}
+          isOwner={isOwner}
+          onNotify={setNotice}
+        />
 
         {/* Categories */}
         <section>

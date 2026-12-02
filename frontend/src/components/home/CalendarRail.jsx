@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Money from '../common/Money';
 import Icon from '../common/Icon';
 import { budgetStatus } from '../../utils/money';
+import { loadFinancialPlan } from '../../utils/financialPlan';
 
 const WEEKDAYS = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
 const MONTH_YEAR = new Intl.DateTimeFormat('ar-DZ-u-nu-latn', { month: 'long', year: 'numeric' });
@@ -60,8 +61,9 @@ const CalendarRail = ({
   }, [year, month, spendByDay]);
 
   const pendingOrders = orders.filter(o => o.status === 'pending_approval').slice(0, 2);
+  const { alertThreshold } = loadFinancialPlan();
   const topBudgets = [...budgets]
-    .map(b => ({ ...b, status: budgetStatus(b) }))
+    .map(b => ({ ...b, status: budgetStatus(b, alertThreshold) }))
     .sort((a, b) => b.status.pct - a.status.pct)
     .slice(0, 2);
 

@@ -10,6 +10,7 @@ import { budgetService } from '../services/budgetService';
 import { categoryService } from '../services/categoryService';
 import { currencyLabel } from '../utils/currency';
 import { budgetStatus, formatAmount } from '../utils/money';
+import { loadFinancialPlan } from '../utils/financialPlan';
 import { formatDate } from '../utils/dates';
 
 const PERIODS = [
@@ -135,15 +136,16 @@ const Budget = () => {
   };
 
   const currency = user?.currency;
+  const { alertThreshold } = loadFinancialPlan();
   const rows = budgets
-    .map(budget => ({ budget, status: budgetStatus(budget) }))
+    .map(budget => ({ budget, status: budgetStatus(budget, alertThreshold) }))
     .sort(
       (a, b) =>
         STATE_ORDER[a.status.state] - STATE_ORDER[b.status.state] || b.status.pct - a.status.pct
     );
   const totalLimit = rows.reduce((sum, r) => sum + r.status.limit, 0);
   const totalSpent = rows.reduce((sum, r) => sum + r.status.spent, 0);
-  const total = budgetStatus({ amount: totalLimit, spent: totalSpent });
+  const total = budgetStatus({ amount: totalLimit, spent: totalSpent }, alertThreshold);
   const overCount = rows.filter(r => r.status.state === 'over').length;
   const nearCount = rows.filter(r => r.status.state === 'near').length;
 
