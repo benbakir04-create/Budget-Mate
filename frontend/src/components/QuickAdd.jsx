@@ -4,6 +4,7 @@ import { transactionService } from '../services/transactionService';
 import { jointFundService } from '../services/jointFundService';
 import { currencyLabel } from '../utils/currency';
 import { formatAmount } from '../utils/money';
+import { loadFinancialPlan, isCategoryArchived } from '../utils/financialPlan';
 import CategoryIcon from './common/CategoryIcon';
 import Icon from './common/Icon';
 
@@ -93,7 +94,16 @@ const QuickAdd = ({
     setPresets(loadPresets());
     Promise.all([categoryService.getCategories(), jointFundService.getJointFunds()])
       .then(([allCategories, allFunds]) => {
-        setAllCategories(allCategories.filter(c => c.type !== 'transfer').sort(byName));
+        const plan = loadFinancialPlan();
+        setAllCategories(
+          allCategories
+            .filter(
+              c =>
+                c.type !== 'transfer' &&
+                (!isCategoryArchived(plan, c.id) || c.id === initialCategoryId)
+            )
+            .sort(byName)
+        );
         setFunds(allFunds);
         if (user?.role === 'partner' && allFunds.length > 0) {
           setFundId(current => current || allFunds[0].id);

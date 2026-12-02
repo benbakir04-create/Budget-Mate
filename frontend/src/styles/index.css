@@ -99,3 +99,20 @@
     border: 1px solid rgba(45, 212, 191, 0.26);
   }
 }
+
+/* مزامنة هامش المحتوى مع الطيّ الجزئي للقائمة الجانبية (Mini-Rail) على سطح المكتب */
+@media (min-width: 768px) {
+  main.md\:mr-64 {
+    transition: margin-right 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-sidebar='collapsed'] main.md\:mr-64 {
+    margin-right: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.md\:mr-64,
+  aside {
+    transition-duration: 0.01ms !important;
+  }
+}
