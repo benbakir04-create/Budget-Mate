@@ -81,21 +81,21 @@
     @apply bg-white dark:bg-night-card rounded-card border border-[#E5E8EC] dark:border-night-line shadow-[0_6px_18px_rgba(15,23,42,0.04)];
   }
 
-  /* بطاقة الرصيد: كحلي قيادي نهاراً (04) وأسود كحلي مخملي ليلاً (D1) مع توهج فيروزي خفيف */
+  /* بطاقة الرصيد: كحلي قيادي نهاراً (04) وأسود كحلي مخملي ليلاً (D1) بتوهج ناعم غير حاد */
   .luxury-gradient {
     background-color: #1e293b;
     background-image:
-      radial-gradient(circle at 15% -10%, rgba(20, 184, 166, 0.24) 0 34%, transparent 34.5%),
-      radial-gradient(circle at 85% 115%, rgba(245, 158, 11, 0.14) 0 28%, transparent 28.5%),
-      linear-gradient(145deg, #29384d 0%, #1e293b 60%, #141d2b 100%);
+      radial-gradient(ellipse 65% 70% at 10% 0%, rgba(20, 184, 166, 0.22), transparent 70%),
+      radial-gradient(ellipse 55% 65% at 92% 105%, rgba(245, 158, 11, 0.13), transparent 70%),
+      linear-gradient(145deg, #273549 0%, #1e293b 58%, #152030 100%);
     border: 1px solid rgba(20, 184, 166, 0.22);
   }
   .dark .luxury-gradient {
     background-color: #121a2d;
     background-image:
-      radial-gradient(circle at 15% -10%, rgba(45, 212, 191, 0.22) 0 34%, transparent 34.5%),
-      radial-gradient(circle at 85% 115%, rgba(251, 191, 36, 0.10) 0 26%, transparent 26.5%),
-      linear-gradient(145deg, #1b2845 0%, #121a2d 62%, #0c1322 100%);
-    border: 1px solid rgba(45, 212, 191, 0.28);
+      radial-gradient(ellipse 65% 70% at 10% 0%, rgba(45, 212, 191, 0.2), transparent 70%),
+      radial-gradient(ellipse 55% 65% at 92% 105%, rgba(251, 191, 36, 0.1), transparent 70%),
+      linear-gradient(145deg, #1b2845 0%, #121a2d 60%, #0c1322 100%);
+    border: 1px solid rgba(45, 212, 191, 0.26);
   }
 }

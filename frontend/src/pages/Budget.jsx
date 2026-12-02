@@ -150,7 +150,7 @@ const Budget = () => {
   return (
     <div className="min-h-screen flex">
       <Sidebar />
-      <main className="flex-1 md:mr-64 p-4 md:p-8 pt-20 md:pt-8 w-full max-w-5xl">
+      <main className="flex-1 md:mr-64 p-4 md:p-6 pt-20 md:pt-6 w-full max-w-7xl mx-auto">
         <header className="flex items-center justify-between gap-3 mb-5">
           <h1 className="text-2xl font-bold text-ink dark:text-white">الميزانيات</h1>
           <button
