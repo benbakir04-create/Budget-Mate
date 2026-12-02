@@ -2,12 +2,11 @@ import api from './api';
 import { DEMO_CATEGORIES, DEMO_TRANSACTIONS } from './demoData';
 import { USE_SUPABASE } from '../lib/supabase';
 import { sbCategories } from './supabase/api';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+import { isDemoMode, pickService } from '../utils/demoMode';
 
 const legacyCategoryService = {
   async getCategories() {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_categories');
       if (!stored) {
         localStorage.setItem('demo_categories', JSON.stringify(DEMO_CATEGORIES));
@@ -20,7 +19,7 @@ const legacyCategoryService = {
   },
 
   async createCategory(data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const categories = await this.getCategories();
       const newCat = {
         id: 'cat-' + Date.now(),
@@ -39,7 +38,7 @@ const legacyCategoryService = {
   },
 
   async updateCategory(id, data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const categories = await this.getCategories();
       const index = categories.findIndex(c => c.id === id);
       if (index !== -1) {
@@ -54,7 +53,7 @@ const legacyCategoryService = {
   },
 
   async deleteCategory(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       // Same refusal as the server: a category with transactions stays.
       const used = DEMO_TRANSACTIONS.filter(t => t.categoryId === id).length;
       if (used > 0) {
@@ -74,4 +73,4 @@ const legacyCategoryService = {
 };
 
 // Supabase when configured (ROADMAP phase 4), the old Express server otherwise.
-export const categoryService = USE_SUPABASE ? sbCategories : legacyCategoryService;
+export const categoryService = pickService(USE_SUPABASE, sbCategories, legacyCategoryService);

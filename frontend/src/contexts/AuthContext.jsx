@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import { authService } from '../services/authService';
+import { isDemoMode, setGuestMode } from '../utils/demoMode';
 
 const AuthContext = createContext(null);
 
@@ -11,13 +12,11 @@ export const useAuth = () => {
   return context;
 };
 
-// Demo mode - للنسخة التجريبية
-// Demo mode معطل افتراضياً، يمكن تفعيله عبر VITE_DEMO_MODE=true في .env
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 const DEMO_USER = {
   id: 'demo-user',
-  name: 'مستخدم تجريبي',
-  email: 'demo@budgetmate.com',
+  name: 'ضيف وازن',
+  email: 'guest@wazen.local',
+  role: 'owner',
   currency: 'DZD',
   language: 'ar',
 };
@@ -26,18 +25,18 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [demoActive, setDemoActive] = useState(() => isDemoMode());
 
   useEffect(() => {
     const initAuth = async () => {
-      // إذا كان Demo mode مفعّل، استخدم المستخدم التجريبي مباشرة
-      if (DEMO_MODE) {
+      if (isDemoMode()) {
+        setDemoActive(true);
         setUser(DEMO_USER);
         setIsAuthenticated(true);
         setIsLoading(false);
         return;
       }
 
-      // الوضع العادي: استعادة الجلسة من كوكي الـ refresh token
       try {
         const currentUser = await authService.restoreSession();
         setUser(currentUser);
@@ -52,7 +51,16 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
+  const enterGuestMode = () => {
+    setGuestMode(true);
+    setDemoActive(true);
+    setUser(DEMO_USER);
+    setIsAuthenticated(true);
+  };
+
   const login = async (email, password) => {
+    setGuestMode(false);
+    setDemoActive(false);
     const { user: loggedInUser } = await authService.login(email, password);
     setUser(loggedInUser);
     setIsAuthenticated(true);
@@ -60,6 +68,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (name, email, password) => {
+    setGuestMode(false);
+    setDemoActive(false);
     const { user: newUser } = await authService.register(name, email, password);
     setUser(newUser);
     setIsAuthenticated(true);
@@ -68,7 +78,7 @@ export const AuthProvider = ({ children }) => {
 
   // Saves preferences on the server and keeps the in-memory user in step.
   const updateUser = async changes => {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       setUser(current => ({ ...current, ...changes }));
       return;
     }
@@ -77,8 +87,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    if (DEMO_MODE) {
-      // في وضع Demo، لا نحتاج للخروج من السيرفر
+    if (isDemoMode()) {
+      setGuestMode(false);
+      setDemoActive(false);
       setUser(null);
       setIsAuthenticated(false);
     } else {
@@ -92,7 +103,8 @@ export const AuthProvider = ({ children }) => {
     user,
     isAuthenticated,
     isLoading,
-    isDemoMode: DEMO_MODE,
+    isDemoMode: demoActive,
+    enterGuestMode,
     login,
     register,
     logout,

@@ -3,12 +3,11 @@ import { DEMO_TRANSACTIONS } from './demoData';
 import { summarizeTotals } from '../utils/money';
 import { USE_SUPABASE } from '../lib/supabase';
 import { sbTransactions } from './supabase/api';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+import { isDemoMode, pickService } from '../utils/demoMode';
 
 const legacyTransactionService = {
   async getTransactions(params = {}) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       let data = [...DEMO_TRANSACTIONS];
       if (params.type) data = data.filter(t => t.type === params.type);
       if (params.categoryId) data = data.filter(t => t.categoryId === params.categoryId);
@@ -35,7 +34,7 @@ const legacyTransactionService = {
   // Income and expense totals over every matching transaction, computed by the server.
   // Fund deposits (transfers) are excluded.
   async getSummary(params = {}) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       let data = [...DEMO_TRANSACTIONS];
       if (params.categoryId) data = data.filter(t => t.categoryId === params.categoryId);
       if (params.fundId) data = data.filter(t => (t.fundId ?? t.fund?.id) === params.fundId);
@@ -56,7 +55,7 @@ const legacyTransactionService = {
   },
 
   async getTransaction(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const tx = DEMO_TRANSACTIONS.find(t => t.id === id);
       return tx || null;
     }
@@ -65,7 +64,7 @@ const legacyTransactionService = {
   },
 
   async createTransaction(transactionData) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       // في Demo mode نحاكي الإنشاء فقط
       return { id: 'demo-new-' + Date.now(), ...transactionData };
     }
@@ -74,7 +73,7 @@ const legacyTransactionService = {
   },
 
   async updateTransaction(id, transactionData) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       return { id, ...transactionData };
     }
     const response = await api.put(`/transactions/${id}`, transactionData);
@@ -82,10 +81,14 @@ const legacyTransactionService = {
   },
 
   async deleteTransaction(id) {
-    if (DEMO_MODE) return;
+    if (isDemoMode()) return;
     await api.delete(`/transactions/${id}`);
   },
 };
 
 // Supabase when configured (ROADMAP phase 4), the old Express server otherwise.
-export const transactionService = USE_SUPABASE ? sbTransactions : legacyTransactionService;
+export const transactionService = pickService(
+  USE_SUPABASE,
+  sbTransactions,
+  legacyTransactionService
+);

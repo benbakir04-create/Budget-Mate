@@ -2,12 +2,11 @@ import api from './api';
 import { DEMO_ORDERS } from './demoData';
 import { USE_SUPABASE } from '../lib/supabase';
 import { sbOrders } from './supabase/api';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+import { isDemoMode, pickService } from '../utils/demoMode';
 
 const legacyShoppingOrderService = {
   async getShoppingOrders(params = {}) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_orders');
       let orders = stored ? JSON.parse(stored) : null;
       if (!orders) {
@@ -36,7 +35,7 @@ const legacyShoppingOrderService = {
   },
 
   async createShoppingOrder(data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const storedOrders = localStorage.getItem('demo_orders');
       const orders = storedOrders ? JSON.parse(storedOrders) : [];
 
@@ -67,7 +66,7 @@ const legacyShoppingOrderService = {
   },
 
   async approveShoppingOrder(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_orders');
       const orders = stored ? JSON.parse(stored) : [];
       const index = orders.findIndex(o => o.id === id);
@@ -83,7 +82,7 @@ const legacyShoppingOrderService = {
   },
 
   async purchaseShoppingOrder(id, data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_orders');
       const orders = stored ? JSON.parse(stored) : [];
       const orderIndex = orders.findIndex(o => o.id === id);
@@ -143,7 +142,7 @@ const legacyShoppingOrderService = {
   },
 
   async deleteShoppingOrder(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_orders');
       const orders = stored ? JSON.parse(stored) : [];
       const filtered = orders.filter(o => o.id !== id);
@@ -155,4 +154,4 @@ const legacyShoppingOrderService = {
 };
 
 // Supabase when configured (ROADMAP phase 4), the old Express server otherwise.
-export const shoppingOrderService = USE_SUPABASE ? sbOrders : legacyShoppingOrderService;
+export const shoppingOrderService = pickService(USE_SUPABASE, sbOrders, legacyShoppingOrderService);

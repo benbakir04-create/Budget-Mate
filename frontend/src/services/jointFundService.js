@@ -2,8 +2,7 @@ import api from './api';
 import { DEMO_FUNDS, DEMO_TRANSACTIONS } from './demoData';
 import { USE_SUPABASE } from '../lib/supabase';
 import { sbFunds } from './supabase/api';
-
-const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+import { isDemoMode, pickService } from '../utils/demoMode';
 
 // A deposit moves the owner's money into the fund: a transfer, not income.
 const DEMO_FUNDING_CATEGORY = {
@@ -17,7 +16,7 @@ const DEMO_FUNDING_CATEGORY = {
 
 const legacyJointFundService = {
   async getJointFunds() {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const stored = localStorage.getItem('demo_funds');
       if (!stored) {
         localStorage.setItem('demo_funds', JSON.stringify(DEMO_FUNDS));
@@ -30,7 +29,7 @@ const legacyJointFundService = {
   },
 
   async getJointFund(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const funds = await this.getJointFunds();
       const fund = funds.find(f => f.id === id);
       if (!fund) return null;
@@ -60,7 +59,7 @@ const legacyJointFundService = {
   },
 
   async createJointFund(data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const funds = await this.getJointFunds();
       const newFund = {
         id: 'fund-' + Date.now(),
@@ -100,7 +99,7 @@ const legacyJointFundService = {
   },
 
   async updateJointFund(id, data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const funds = await this.getJointFunds();
       const index = funds.findIndex(f => f.id === id);
       if (index !== -1) {
@@ -115,7 +114,7 @@ const legacyJointFundService = {
   },
 
   async deleteJointFund(id) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const funds = await this.getJointFunds();
       const filtered = funds.filter(f => f.id !== id);
       localStorage.setItem('demo_funds', JSON.stringify(filtered));
@@ -125,7 +124,7 @@ const legacyJointFundService = {
   },
 
   async addMoneyToFund(id, data) {
-    if (DEMO_MODE) {
+    if (isDemoMode()) {
       const funds = await this.getJointFunds();
       const index = funds.findIndex(f => f.id === id);
       if (index !== -1) {
@@ -160,4 +159,4 @@ const legacyJointFundService = {
 };
 
 // Supabase when configured (ROADMAP phase 4), the old Express server otherwise.
-export const jointFundService = USE_SUPABASE ? sbFunds : legacyJointFundService;
+export const jointFundService = pickService(USE_SUPABASE, sbFunds, legacyJointFundService);

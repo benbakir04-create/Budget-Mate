@@ -6,11 +6,16 @@ import { TextField, SubmitButton } from '../components/common/Sheet';
 
 const Login = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, enterGuestMode } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const handleGuest = () => {
+    enterGuestMode();
+    navigate('/dashboard');
+  };
 
   const handleSubmit = async e => {
     e.preventDefault();
@@ -59,6 +64,13 @@ const Login = () => {
           {loading ? 'جارٍ الدخول...' : 'تسجيل الدخول'}
         </SubmitButton>
       </form>
+      <button
+        type="button"
+        onClick={handleGuest}
+        className="w-full min-h-[48px] mt-3 rounded-2xl border border-stone-200 dark:border-night-line bg-canvas dark:bg-white/5 hover:border-brand-400 text-ink dark:text-white font-semibold text-sm transition"
+      >
+        الدخول كضيف (تجربة فورية)
+      </button>
       <p className="mt-5 text-center text-sm text-stone-500 dark:text-stone-400">
         ليس لديك حساب؟{' '}
         <Link to="/register" className="font-semibold text-brand-600 dark:text-brand-300">
