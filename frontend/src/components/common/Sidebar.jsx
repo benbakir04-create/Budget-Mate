@@ -329,31 +329,20 @@ const Sidebar = ({ funds: passedFunds, selectedFundId, onSelectFund } = {}) => {
             </div>
 
             <div className="flex items-center gap-1.5">
-              {isDemoMode ? (
-                <Link
-                  to="/register"
-                  onClick={close}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white dark:bg-night-card border border-stone-200/80 dark:border-night-line text-xs font-semibold text-ink dark:text-white"
-                >
-                  <Icon name="user" className="h-4 w-4" />
-                  أنشئ حسابك
-                </Link>
-              ) : (
-                <NavLink
-                  to="/settings"
-                  onClick={close}
-                  className={({ isActive }) =>
-                    `flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-xs font-semibold transition ${
-                      isActive
-                        ? 'bg-brand-50 border-brand-500/40 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300'
-                        : 'bg-white dark:bg-night-card border-stone-200/80 dark:border-night-line text-ink dark:text-white'
-                    }`
-                  }
-                >
-                  <Icon name="gear" className="h-4 w-4" />
-                  الإعدادات
-                </NavLink>
-              )}
+              <NavLink
+                to="/settings"
+                onClick={close}
+                className={({ isActive }) =>
+                  `flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                    isActive
+                      ? 'bg-brand-50 border-brand-500/40 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300'
+                      : 'bg-white dark:bg-night-card border-stone-200/80 dark:border-night-line text-ink dark:text-white'
+                  }`
+                }
+              >
+                <Icon name="gear" className="h-4 w-4" />
+                الإعدادات
+              </NavLink>
               <button
                 type="button"
                 onClick={() => {
@@ -367,6 +356,16 @@ const Sidebar = ({ funds: passedFunds, selectedFundId, onSelectFund } = {}) => {
                 خروج
               </button>
             </div>
+            {isDemoMode && (
+              <Link
+                to="/register"
+                onClick={close}
+                className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-400/15 text-brand-700 dark:text-brand-300 text-[11px] font-semibold transition"
+              >
+                <Icon name="user" className="h-3.5 w-3.5" />
+                أنشئ حسابك لحفظ بياناتك سحابياً
+              </Link>
+            )}
           </div>
         </div>
       </aside>
