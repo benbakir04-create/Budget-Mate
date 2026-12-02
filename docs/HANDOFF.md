@@ -54,7 +54,7 @@
 
 ## 4. قضايا مفتوحة
 
-- [ ] **تطبيق `harden_helpers` و`delete_order` على Supabase** بعد دمجهما، من [محرر SQL](https://supabase.com/dashboard/project/woyxexsjorsodiozdwkc/sql/new) أو عبر MCP.
+- [x] **تطبيق `harden_helpers` و`delete_order` على Supabase** — تم تطبيق `harden_helpers` عبر MCP (`20261202001716`) والتحقق من وجود `public.delete_order` فعلياً على `woyxexsjorsodiozdwkc` مع نظافة فحص الأمان (`get_advisors`).
 - [ ] **تجربة الواجهة على Supabase من جهاز علي** (بيئة السحابة لا تصل إلى supabase.co). على الجهاز: `frontend/.env.local` نسخة من `.env.example`، ثم:
   1. إنشاء حساب مالك.
   2. صندوق، وتمويل، ومصروف.
